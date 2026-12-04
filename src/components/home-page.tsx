@@ -185,8 +185,8 @@ function HeroFilm() {
         poster="/images/hero-poster.jpg"
         aria-hidden="true"
       >
-        <source src="/video/hero.webm" type="video/webm" />
-        <source src="/video/hero.mp4" type="video/mp4" />
+        <source src="/video/hero-v2.webm" type="video/webm" />
+        <source src="/video/hero-v2.mp4" type="video/mp4" />
       </video>
     </>
   );
