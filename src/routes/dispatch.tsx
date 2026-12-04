@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { createFileRoute, Link } from "@tanstack/react-router";
+import { getMetaPixelId, metaPixelBootstrapScript, MetaPixelNoscript } from "@/components/meta-pixel";
 import { listDispatchOrders, markOrderSent } from "@/lib/dispatch";
 
 type Order = {
@@ -15,6 +16,13 @@ type Order = {
 };
 
 export const Route = createFileRoute("/dispatch")({
+  head: () => {
+    const pixelId = getMetaPixelId();
+    if (!pixelId) return {};
+    return {
+      scripts: [{ children: metaPixelBootstrapScript(pixelId) }],
+    };
+  },
   component: DispatchPage,
 });
 
@@ -57,6 +65,7 @@ function DispatchPage() {
 
   return (
     <main className="min-h-screen bg-ink">
+      <MetaPixelNoscript />
       <div className="mx-auto max-w-xl px-6 py-20">
         <Link to="/" className="text-sm text-ivory underline underline-offset-4">
           RENSÉ
