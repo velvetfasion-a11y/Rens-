@@ -9,6 +9,8 @@ type Order = {
   email: string;
   city: string;
   qty: number;
+  phone: string | null;
+  trackingNumber: string | null;
   sent: boolean;
 };
 
@@ -22,6 +24,7 @@ function DispatchPage() {
   const [orders, setOrders] = useState<Order[]>([]);
   const [error, setError] = useState("");
   const [pending, setPending] = useState("");
+  const [tracking, setTracking] = useState<Record<string, string>>({});
 
   async function open() {
     setError("");
@@ -38,8 +41,13 @@ function DispatchPage() {
     setPending(id);
     setError("");
     try {
-      await markOrderSent({ data: { key: ready, id } });
-      setOrders((current) => current.map((order) => (order.id === id ? { ...order, sent: true } : order)));
+      const trackingNumber = (tracking[id] ?? "").replace(/\s+/g, "");
+      await markOrderSent({ data: { key: ready, id, trackingNumber } });
+      setOrders((current) =>
+        current.map((order) =>
+          order.id === id ? { ...order, sent: true, trackingNumber: trackingNumber || null } : order,
+        ),
+      );
     } catch (err) {
       setError(err instanceof Error ? err.message : "The note could not be sent.");
     } finally {
@@ -65,7 +73,21 @@ function DispatchPage() {
                   <p className="mt-1 text-sm text-mute">
                     {order.city} · {order.qty} · {order.placed}
                   </p>
+                  {order.phone ? <p className="mt-1 text-sm text-mute">Phone {order.phone}</p> : null}
+                  {order.sent && order.trackingNumber ? (
+                    <p className="mt-1 text-sm text-mute">PostNord {order.trackingNumber}</p>
+                  ) : null}
                 </div>
+                {order.sent ? null : (
+                  <input
+                    value={tracking[order.id] ?? ""}
+                    onChange={(event) => setTracking((current) => ({ ...current, [order.id]: event.target.value }))}
+                    placeholder="PostNord tracking ID"
+                    aria-label={`PostNord tracking ID for ${order.name}`}
+                    className="h-10 w-44 min-w-0 shrink border border-ivory/20 bg-transparent px-3 text-sm text-ivory outline-none placeholder:text-mute"
+                    autoComplete="off"
+                  />
+                )}
                 <button
                   type="button"
                   disabled={order.sent || pending === order.id}

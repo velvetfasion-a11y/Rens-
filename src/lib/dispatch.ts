@@ -18,14 +18,14 @@ export const listDispatchOrders = createServerFn({ method: "POST" })
 export const markOrderSent = createServerFn({ method: "POST" })
   .inputValidator((input: unknown) => {
     if (!input || typeof input !== "object") throw new Error("Enter the code.");
-    const raw = input as { key?: unknown; id?: unknown };
+    const raw = input as { key?: unknown; id?: unknown; trackingNumber?: unknown };
     const id = String(raw.id ?? "").trim();
     if (!id) throw new Error("That order was not found.");
-    return { key: readKey(input), id };
+    return { key: readKey(input), id, trackingNumber: String(raw.trackingNumber ?? "") };
   })
   .handler(async ({ data }) => {
     const { assertDispatchKey, sendShipped } = await import("@/lib/dispatch.server");
     assertDispatchKey(data.key);
-    await sendShipped(data.id);
+    await sendShipped(data.id, data.trackingNumber);
     return { ok: true };
   });

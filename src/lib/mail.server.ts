@@ -36,6 +36,7 @@ function creds(): { host: string; user: string; pass: string } {
 export async function sendOrderMail(input: {
   customerEmail: string;
   customerName: string;
+  phone?: string;
   address: string;
   postal: string;
   city: string;
@@ -80,6 +81,7 @@ export async function sendOrderMail(input: {
 export function shopHtml(input: {
   customerEmail: string;
   customerName: string;
+  phone?: string;
   address: string;
   postal: string;
   city: string;
@@ -93,6 +95,7 @@ export function shopHtml(input: {
 }) {
   const name = escapeHtml(input.customerName);
   const email = escapeHtml(input.customerEmail);
+  const phone = input.phone ? escapeHtml(input.phone) : "";
   const address = escapeHtml(input.address);
   const place = escapeHtml(`${input.postal} ${input.city}`.trim());
   const country = escapeHtml(input.country);
@@ -136,7 +139,7 @@ export function shopHtml(input: {
           <tr>
             <td style="padding:22px 40px 0;font-family:${sans};font-size:14px;line-height:22px;color:#000000;">
               <p style="margin:0 0 8px;font-size:11px;letter-spacing:0.16em;">CLIENT</p>
-              <p style="margin:0;">${name}<br />${email}</p>
+              <p style="margin:0;">${name}<br />${email}${phone ? `<br />${phone}` : ""}</p>
             </td>
           </tr>
           <tr>
@@ -265,6 +268,11 @@ function escapeHtml(value: string) {
     .replaceAll(">", amp + "gt;");
 }
 
+/** Public PostNord tracking page for a shipment ID. */
+export function postnordTrackingUrl(trackingNumber: string) {
+  return `https://www.postnord.se/en/our-tools/track-and-trace?shipmentId=${encodeURIComponent(trackingNumber)}`;
+}
+
 export function onTheWayHtml(input: {
   name: string;
   address: string;
@@ -273,6 +281,7 @@ export function onTheWayHtml(input: {
   country: string;
   days: string | null;
   qty?: number;
+  trackingNumber?: string | null;
 }) {
   const name = escapeHtml(input.name);
   const first = escapeHtml(input.name.trim().split(/\s+/)[0] || input.name);
@@ -283,6 +292,21 @@ export function onTheWayHtml(input: {
   const qty = input.qty && input.qty > 0 ? input.qty : 1;
   const sans = "Helvetica,Arial,sans-serif";
   const mark = "Didot,'Bodoni MT',Palatino,'Times New Roman',serif";
+  const tracking = input.trackingNumber?.trim() ?? "";
+  const trackingRow = tracking
+    ? `
+          <tr>
+            <td style="padding:22px 40px 0;font-family:${sans};font-size:14px;line-height:22px;color:#000000;">
+              <p style="margin:0 0 8px;font-size:11px;letter-spacing:0.16em;">TRACKING NUMBER</p>
+              <p style="margin:0;">${escapeHtml(tracking)}<br />PostNord</p>
+            </td>
+          </tr>
+          <tr>
+            <td style="padding:20px 40px 0;">
+              <a href="${postnordTrackingUrl(tracking)}" style="display:inline-block;padding:14px 28px;background:#000000;color:#ffffff;font-family:${sans};font-size:11px;letter-spacing:0.16em;text-decoration:none;">TRACK YOUR PARCEL</a>
+            </td>
+          </tr>`
+    : "";
   return `<!doctype html>
 <html>
 <body style="margin:0;padding:0;background:#ffffff;">
@@ -326,7 +350,7 @@ export function onTheWayHtml(input: {
               <p style="margin:0 0 8px;font-size:11px;letter-spacing:0.16em;">DELIVERY</p>
               <p style="margin:0;">${when}<br />Tracked</p>
             </td>
-          </tr>
+          </tr>${trackingRow}
           <tr>
             <td style="padding:28px 40px 56px;font-family:${sans};font-size:14px;line-height:22px;color:#000000;">
               <p style="margin:0;">Should you require anything further, please write to hello@rense.se.</p>
@@ -349,6 +373,7 @@ export async function sendOnTheWay(input: {
   country: string;
   days: string | null;
   qty?: number;
+  trackingNumber?: string | null;
 }) {
   const { host, user, pass } = creds();
   const transport = createTransport({
@@ -359,6 +384,7 @@ export async function sendOnTheWay(input: {
   });
   const first = input.name.trim().split(/\s+/)[0] || input.name;
   const when = input.days ?? "To be confirmed";
+  const tracking = input.trackingNumber?.trim() ?? "";
   const text = [
     "RENSÉ",
     "",
@@ -378,6 +404,9 @@ export async function sendOnTheWay(input: {
     "DELIVERY",
     when,
     "Tracked",
+    ...(tracking
+      ? ["", "TRACKING NUMBER", `${tracking} (PostNord)`, "Track your parcel:", postnordTrackingUrl(tracking)]
+      : []),
     "",
     "Should you require anything further, please write to hello@rense.se.",
   ].join("\n");
