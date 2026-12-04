@@ -168,15 +168,26 @@ function HeroFilm() {
   return (
     <>
       <img
-        src="/images/hero-portrait.jpg"
-        alt="A woman holding the Guided Healing Journal in a quiet hotel lounge."
-        className="absolute inset-0 h-full w-full object-cover object-[center_22%] lg:hidden"
+        src="/images/hero-poster.jpg"
+        alt="The Guided Healing Journal revealed through torn burgundy wrapping paper with gold foil leaves."
+        width={1280}
+        height={720}
+        fetchPriority="high"
+        className="absolute inset-0 h-full w-full object-cover object-center"
       />
-      <img
-        src="/images/hero-wide.jpg"
-        alt=""
-        className="absolute inset-0 hidden h-full w-full object-cover object-[center_40%] lg:block"
-      />
+      <video
+        className="absolute inset-0 hidden h-full w-full object-cover object-center motion-safe:block"
+        autoPlay
+        muted
+        loop
+        playsInline
+        preload="auto"
+        poster="/images/hero-poster.jpg"
+        aria-hidden="true"
+      >
+        <source src="/video/hero.webm" type="video/webm" />
+        <source src="/video/hero.mp4" type="video/mp4" />
+      </video>
     </>
   );
 }
