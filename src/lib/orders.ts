@@ -27,6 +27,8 @@ export type OrderInput = {
   country: Exclude<ShipRegion, "">;
   qty: number;
   method: keyof typeof methods;
+  /** Optional. Shown on /dispatch so it can be pasted into PostNord for SMS notices. */
+  phone: string;
 };
 
 function clean(value: string, max: number) {
@@ -41,6 +43,7 @@ export function readOrder(input: unknown): OrderInput {
   const address = clean(String(raw.address ?? ""), 300);
   const postal = clean(String(raw.postal ?? ""), 20);
   const city = clean(String(raw.city ?? ""), 120);
+  const phone = clean(String(raw.phone ?? ""), 30);
   const country = raw.country;
   const method = raw.method;
   const qty = Number(raw.qty);
@@ -53,7 +56,10 @@ export function readOrder(input: unknown): OrderInput {
     throw new Error("Choose a way to pay.");
   }
   if (!Number.isInteger(qty) || qty < 1 || qty > 20) throw new Error("Choose a quantity.");
-  return { name, email, address, postal, city, country, qty, method };
+  if (phone && !/^\+?[0-9 ()-]{6,30}$/.test(phone)) {
+    throw new Error("Enter a valid phone number, or leave it empty.");
+  }
+  return { name, email, address, postal, city, country, qty, method, phone };
 }
 
 function orderText(order: OrderInput, goods: number, delivery: number) {
@@ -64,6 +70,7 @@ function orderText(order: OrderInput, goods: number, delivery: number) {
     "",
     `Name: ${order.name}`,
     `Email: ${order.email}`,
+    order.phone ? `Phone: ${order.phone}` : "",
     `Address: ${order.address}`,
     `Postcode: ${order.postal}`,
     `City: ${order.city}`,
@@ -77,7 +84,9 @@ function orderText(order: OrderInput, goods: number, delivery: number) {
     days ? `Delivery time: ${days}` : "Delivery time: to be confirmed",
     "",
     "Send the journal to the address above.",
-  ].join("\n");
+  ]
+    .filter((line) => line !== "")
+    .join("\n");
 }
 
 function receiptText(order: OrderInput, _goods: number, _delivery: number) {
@@ -153,6 +162,7 @@ export const createStripeCheckout = createServerFn({ method: "POST" })
         country: order.country,
         quantity: String(order.qty),
         method: order.method,
+        ...(order.phone ? { phone: order.phone } : {}),
       },
     });
     if (!session.url) throw new Error("The checkout could not be started. Try again.");
@@ -203,10 +213,11 @@ async function storeOrder(
     await sql`
       insert into orders (
         id, customer_name, customer_email, address, postal, city, country,
-        qty, method, goods_kr, delivery_kr, total_kr
+        qty, method, goods_kr, delivery_kr, total_kr, phone
       ) values (
         ${sessionId}, ${order.name}, ${order.email}, ${order.address}, ${order.postal},
-        ${order.city}, ${place}, ${order.qty}, ${order.method}, ${goods}, ${delivery}, ${total}
+        ${order.city}, ${place}, ${order.qty}, ${order.method}, ${goods}, ${delivery}, ${total},
+        ${order.phone || null}
       )
       on conflict (id) do nothing
     `;
@@ -226,6 +237,7 @@ function readOrderFromSessionMeta(meta: Record<string, string | undefined>): Ord
       country: meta.country,
       qty: meta.quantity,
       method: meta.method,
+      phone: meta.phone,
     });
   } catch (err) {
     return { error: fulfillErrorMessage(err) };
@@ -274,6 +286,7 @@ export const fulfillCheckoutSession = createServerFn({ method: "POST" })
         await sendOrderMail({
           customerEmail: order.email,
           customerName: order.name,
+          phone: order.phone,
           address: order.address,
           postal: order.postal,
           city: order.city,

@@ -52,6 +52,7 @@ export function PayDialog() {
   const [error, setError] = useState("");
   const [email, setEmail] = useState("");
   const [fullName, setFullName] = useState("");
+  const [phone, setPhone] = useState("");
   const [address, setAddress] = useState("");
   const [postal, setPostal] = useState("");
   const [city, setCity] = useState("");
@@ -98,6 +99,7 @@ export function PayDialog() {
         country,
         qty,
         method,
+        phone,
       },
     })
       .then(({ url }) => {
@@ -168,6 +170,7 @@ export function PayDialog() {
             <div className="mt-3">
               <Field label="Email" value={email} onChange={setEmail} autoComplete="email" type="email" />
               <Field label="Full name" value={fullName} onChange={setFullName} autoComplete="name" />
+              <Field label="Phone (optional)" value={phone} onChange={setPhone} autoComplete="tel" type="tel" />
               <Field label="Address" value={address} onChange={setAddress} autoComplete="street-address" />
               <div className="grid grid-cols-2 gap-3">
                 <Field label="Postcode" value={postal} onChange={setPostal} autoComplete="postal-code" />

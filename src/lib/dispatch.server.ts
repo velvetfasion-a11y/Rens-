@@ -14,11 +14,23 @@ export type DispatchOrder = {
   email: string;
   city: string;
   qty: number;
+  phone: string | null;
+  trackingNumber: string | null;
   sent: boolean;
 };
 
 function dispatchKey() {
   return process.env.DISPATCH_KEY?.trim() ?? "";
+}
+
+/** PostNord shipment IDs are letters and digits. Empty means "no tracking number". */
+export function readTrackingNumber(value: string): string | null {
+  const id = value.replace(/\s+/g, "");
+  if (!id) return null;
+  if (!/^[A-Za-z0-9._-]{5,40}$/.test(id)) {
+    throw new Error("Enter the PostNord tracking number with letters and digits only, or leave it empty.");
+  }
+  return id;
 }
 
 export function assertDispatchKey(key: string) {
@@ -40,6 +52,8 @@ export async function listOrders(): Promise<DispatchOrder[]> {
     customer_email: string;
     city: string;
     qty: number;
+    phone: string | null;
+    tracking_number: string | null;
     shipped_at: string | null;
   }>`
     select id,
@@ -48,6 +62,8 @@ export async function listOrders(): Promise<DispatchOrder[]> {
       customer_email,
       city,
       qty,
+      phone,
+      tracking_number,
       shipped_at::text as shipped_at
     from orders
     order by created_at desc
@@ -60,11 +76,14 @@ export async function listOrders(): Promise<DispatchOrder[]> {
     email: row.customer_email,
     city: row.city,
     qty: Number(row.qty),
+    phone: row.phone,
+    trackingNumber: row.tracking_number,
     sent: Boolean(row.shipped_at),
   }));
 }
 
-export async function sendShipped(id: string) {
+export async function sendShipped(id: string, trackingInput = "") {
+  const trackingNumber = readTrackingNumber(trackingInput);
   const { getSql } = await import("@/lib/db");
   const sql = await getSql();
   const rows = await sql<{
@@ -96,6 +115,11 @@ export async function sendShipped(id: string) {
     country: places[order.country] ?? order.country,
     days: shippingDays(country),
     qty: Number(order.qty),
+    trackingNumber,
   });
-  await sql`update orders set shipped_at = now() where id = ${id}`;
+  await sql`
+    update orders
+    set shipped_at = now(), tracking_number = ${trackingNumber}, carrier = 'postnord'
+    where id = ${id}
+  `;
 }

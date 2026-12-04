@@ -19,8 +19,9 @@ function PrivacyPage() {
           Write to hello@rense.se if you want to see them, correct them, or ask a question.
         </p>
         <p className="mt-6 text-lg text-ivory">
-          We use your name, email, and delivery address to send the journal, confirm the order, and handle a return.
-          We do not sell these details.
+          We use your name, email, delivery address, and phone number if you give one, to send the journal, confirm the
+          order, and handle a return. We share them with PostNord only so the parcel can be delivered and tracked. We do
+          not sell these details.
         </p>
         <p className="mt-6 text-lg text-ivory">
           Payment is taken on Stripe. RENSÉ does not keep your card number.
