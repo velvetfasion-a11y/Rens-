@@ -1,9 +1,11 @@
 const PLACEHOLDER_ID = "YOUR_PIXEL_ID";
+const DEFAULT_PIXEL_ID = "1659205962354122";
 
-/** Meta Pixel IDs are numeric. Anything else, including the placeholder, is ignored. */
+/** Meta Pixel IDs are numeric. The placeholder and empty values fall back to the Rensé dataset ID. */
 export function getMetaPixelId(): string | undefined {
-  const id = import.meta.env.VITE_META_PIXEL_ID?.trim();
-  if (!id || id === PLACEHOLDER_ID || !/^\d+$/.test(id)) return undefined;
+  const fromEnv = import.meta.env.VITE_META_PIXEL_ID?.trim();
+  const id = !fromEnv || fromEnv === PLACEHOLDER_ID ? DEFAULT_PIXEL_ID : fromEnv;
+  if (!/^\d+$/.test(id)) return undefined;
   return id;
 }
 
