@@ -20,18 +20,13 @@ export function HomePage() {
   return (
     <SiteChrome>
       <main>
-        <section id="top" className="relative mt-16 h-[calc(88svh-4rem)] overflow-hidden bg-white">
-          <HeroFilm />
-          <div className="pointer-events-none absolute inset-x-0 bottom-0 h-[42%] bg-linear-to-b from-transparent via-black/20 to-black/65" />
-          <div className="relative z-10 flex h-full flex-col items-start justify-end px-6 pb-14 text-left sm:px-10 sm:pb-16 lg:px-16 lg:pb-16">
-            <h1 className="text-[2.75rem] leading-[1.02] font-normal text-white italic sm:text-6xl">
-              The life
-              <br />
-              you desire.
-            </h1>
+        <section id="top" className="relative mt-16 bg-[#5a2c33]">
+          <HeroStill />
+          <div className="relative px-6 py-8 text-left sm:px-10 sm:py-10 lg:px-16">
+            <h1 className="sr-only">The life you desire.</h1>
             <a
               href="#product"
-              className="mt-6 text-[11px] tracking-[0.28em] text-white uppercase underline decoration-white underline-offset-[10px]"
+              className="text-[11px] tracking-[0.28em] text-ivory uppercase underline decoration-ivory underline-offset-[10px]"
             >
               Get the journal
             </a>
@@ -164,30 +159,18 @@ function Circle() {
   );
 }
 
-function HeroFilm() {
+function HeroStill() {
   return (
-    <>
+    <picture>
+      <source srcSet="/images/hero-journal-v3.webp" type="image/webp" />
       <img
-        src="/images/hero-poster.jpg"
-        alt="The Guided Healing Journal revealed through torn burgundy wrapping paper with gold foil leaves."
-        width={1280}
-        height={720}
+        src="/images/hero-journal-v3.jpg"
+        alt="Two floral Guided Healing Journals with pink and lilac silk bows, standing on a marble plinth against a burgundy backdrop. Introducing the Guided Healing Journal, a guided journal to break limiting beliefs."
+        width={1448}
+        height={1086}
         fetchPriority="high"
-        className="absolute inset-0 h-full w-full object-cover object-center"
+        className="block h-auto w-full"
       />
-      <video
-        className="absolute inset-0 hidden h-full w-full object-cover object-center motion-safe:block"
-        autoPlay
-        muted
-        loop
-        playsInline
-        preload="auto"
-        poster="/images/hero-poster.jpg"
-        aria-hidden="true"
-      >
-        <source src="/video/hero-v2.webm" type="video/webm" />
-        <source src="/video/hero-v2.mp4" type="video/mp4" />
-      </video>
-    </>
+    </picture>
   );
 }
