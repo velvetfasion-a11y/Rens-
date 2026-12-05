@@ -23,12 +23,6 @@ export function HomePage() {
         <section id="top" className="relative mt-16 bg-[#5a2c33]">
           <HeroStill />
           <h1 className="sr-only">The life you desire.</h1>
-          <a
-            href="#product"
-            className="mx-auto flex w-fit items-center px-6 py-4 text-[11px] tracking-[0.28em] text-ivory uppercase underline decoration-ivory underline-offset-[10px]"
-          >
-            Get the journal
-          </a>
         </section>
 
         <ProductView bagLabel={addLabel} />
