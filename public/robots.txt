@@ -1,0 +1,7 @@
+User-agent: *
+Allow: /
+
+Disallow: /dispatch
+Disallow: /order/
+
+Sitemap: https://www.rense.se/sitemap.xml

@@ -4,10 +4,20 @@ import { BagDialog } from "@/components/bag-dialog";
 import { HomePage } from "@/components/home-page";
 import { PayDialog } from "@/components/pay-dialog";
 import { readAtelier, useAtelier } from "@/lib/atelier";
+import { canonicalLink, homeJsonLd, SITE_URL } from "@/lib/seo";
 
 export const Route = createFileRoute("/")({
   head: () => ({
+    scripts: [
+      {
+        type: "application/ld+json",
+        children: JSON.stringify(homeJsonLd),
+      },
+    ],
     links: [
+      canonicalLink("/"),
+      { rel: "alternate", hrefLang: "en", href: SITE_URL },
+      { rel: "alternate", hrefLang: "x-default", href: SITE_URL },
       {
         rel: "preload",
         as: "image",

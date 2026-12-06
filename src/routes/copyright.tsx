@@ -1,7 +1,12 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { SiteFooter } from "@/components/site-footer";
+import { canonicalLink, pageTitle } from "@/lib/seo";
 
 export const Route = createFileRoute("/copyright")({
+  head: () => ({
+    meta: [{ title: pageTitle("Copyright") }],
+    links: [canonicalLink("/copyright")],
+  }),
   component: CopyrightPage,
 });
 

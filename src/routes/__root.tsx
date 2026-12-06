@@ -2,6 +2,7 @@ import { createRootRoute, HeadContent, Outlet, Scripts } from "@tanstack/react-r
 import { AuthProvider } from "@/lib/auth/provider";
 import { getMetaPixelId, metaPixelBootstrapScript, MetaPixelNoscript, MetaPixelRouteTracker, StatsRouteTracker } from "@/components/meta-pixel";
 import { PreviewHostBridge } from "@/components/preview-host-bridge";
+import { SEO_DESCRIPTION, SEO_TITLE, SHARE_IMAGE, SITE_NAME, SITE_URL } from "@/lib/seo";
 import appCss from "../styles.css?url";
 
 const APP_NAME = "RENSÉ";
@@ -14,13 +15,16 @@ export const Route = createRootRoute({
     meta: [
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
-      { title: "RENSÉ — Guided Healing Journal" },
-      {
-        name: "description",
-        content:
-          "RENSÉ. A private transformation. The Guided Healing Journal, kept for the hour that belongs only to you.",
-      },
+      { title: SEO_TITLE },
+      { name: "description", content: SEO_DESCRIPTION },
       { name: "theme-color", content: "#ffffff" },
+      { property: "og:locale", content: "en_GB" },
+      { property: "og:url", content: SITE_URL },
+      { property: "og:type", content: "website" },
+      { property: "og:site_name", content: SITE_NAME },
+      { name: "twitter:title", content: SEO_TITLE },
+      { name: "twitter:description", content: SEO_DESCRIPTION },
+      { name: "twitter:image", content: SHARE_IMAGE },
     ],
     links: [
       { rel: "icon", type: "image/svg+xml", href: "/favicon.svg" },

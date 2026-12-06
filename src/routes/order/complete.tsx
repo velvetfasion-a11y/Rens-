@@ -9,6 +9,12 @@ export const Route = createFileRoute("/order/complete")({
   validateSearch: (search: Record<string, unknown>) => ({
     session_id: typeof search.session_id === "string" ? search.session_id : "",
   }),
+  head: () => ({
+    meta: [
+      { title: "Order complete | RENSÉ" },
+      { name: "robots", content: "noindex, nofollow" },
+    ],
+  }),
   component: OrderCompletePage,
 });
 

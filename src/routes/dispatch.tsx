@@ -16,6 +16,12 @@ type Order = {
 };
 
 export const Route = createFileRoute("/dispatch")({
+  head: () => ({
+    meta: [
+      { title: "Dispatch | RENSÉ" },
+      { name: "robots", content: "noindex, nofollow" },
+    ],
+  }),
   component: DispatchPage,
 });
 

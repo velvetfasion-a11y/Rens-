@@ -1,7 +1,12 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { SiteFooter } from "@/components/site-footer";
+import { canonicalLink, pageTitle } from "@/lib/seo";
 
 export const Route = createFileRoute("/returns")({
+  head: () => ({
+    meta: [{ title: pageTitle("Refund policy") }],
+    links: [canonicalLink("/returns")],
+  }),
   component: ReturnsPage,
 });
 
