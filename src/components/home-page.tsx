@@ -32,7 +32,7 @@ export function HomePage() {
           <HeroStill />
           <a
             href="#product"
-            className="link-quiet mx-auto flex min-h-11 w-fit items-center px-6 pt-5 pb-7 text-ivory decoration-gold focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-gold"
+            className="mx-auto flex min-h-11 w-fit items-center px-6 pt-5 pb-7 text-[11px] tracking-[0.3em] text-ivory uppercase underline decoration-ivory decoration-1 underline-offset-8 lg:text-[12px] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-gold"
           >
             Get the journal
           </a>
