@@ -35,13 +35,6 @@ export function HomePage() {
 
         <LifestylePhotos />
 
-        <section className="section-y bg-white px-8 text-center">
-          <p className="eyebrow">Given</p>
-          <p className="rise mx-auto mt-6 max-w-md font-serif text-[1.75rem] leading-snug font-light text-ink lg:text-[2.1rem]">
-            40% of the profit is given to children without parents.
-          </p>
-        </section>
-
         <section
           id="about"
           className="section-y relative overflow-hidden bg-cream px-8 text-center"
