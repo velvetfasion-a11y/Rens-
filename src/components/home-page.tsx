@@ -1,7 +1,9 @@
 import { useEffect, useRef, useState, type FormEvent } from "react";
+import { LifestylePhotos } from "@/components/lifestyle-photos";
 import { MobileBuyBar } from "@/components/mobile-buy-bar";
 import { ProductView } from "@/components/product-view";
 import { SiteChrome } from "@/components/site-chrome";
+import { VideoBubble } from "@/components/video-bubble";
 import { getJournalSaleCapState } from "@/lib/inventory";
 import {
   SUBSCRIBE_SECTION_ID,
@@ -33,6 +35,8 @@ export function HomePage() {
         </section>
 
         <ProductView bagLabel={addLabel} />
+
+        <LifestylePhotos />
 
         <section className="bg-white px-6 pt-4 pb-2 text-center">
           <p className="text-[11px] tracking-[0.42em] text-gold uppercase">Given</p>
@@ -92,6 +96,7 @@ export function HomePage() {
         <Circle />
       </main>
       <MobileBuyBar label={addLabel} />
+      <VideoBubble />
     </SiteChrome>
   );
 }

@@ -15,6 +15,22 @@ const IMAGES = [
     alt: "The Guided Healing Journal, a pale cover with watercolor peonies and lilac.",
   },
   {
+    src: "/images/journal-woman-sofa.webp",
+    srcSet: "/images/journal-woman-sofa-800.webp 800w, /images/journal-woman-sofa.webp 1600w",
+    w: 1600,
+    h: 1067,
+    alt: "A woman reading the Guided Healing Journal on a sofa.",
+    cover: true,
+  },
+  {
+    src: "/images/journal-flatlay-tea.webp",
+    srcSet: "/images/journal-flatlay-tea-800.webp 800w, /images/journal-flatlay-tea.webp 1408w",
+    w: 1408,
+    h: 1408,
+    alt: "The Guided Healing Journal on linen, with a cup of tea and eucalyptus.",
+    cover: true,
+  },
+  {
     src: "/images/journal-welcome-2.webp",
     w: 900,
     h: 1200,
@@ -180,13 +196,19 @@ function Gallery() {
             >
               <img
                 src={item.src}
+                srcSet={"srcSet" in item ? item.srcSet : undefined}
+                sizes={"srcSet" in item ? "(min-width: 1024px) 50vw, 100vw" : undefined}
                 alt={item.alt}
                 draggable={false}
                 width={item.w}
                 height={item.h}
                 loading="lazy"
                 decoding="async"
-                className="absolute inset-0 h-full w-full object-contain p-10 sm:p-16 lg:p-12"
+                className={
+                  "cover" in item && item.cover
+                    ? "absolute inset-0 h-full w-full object-cover"
+                    : "absolute inset-0 h-full w-full object-contain p-10 sm:p-16 lg:p-12"
+                }
               />
               {imageIndex === 0 && (
                 <div className="pointer-events-none absolute inset-10 flex items-center justify-center sm:inset-16 lg:inset-12">
