@@ -18,8 +18,8 @@ function SiteHeader() {
   const openBag = useAtelier((s) => s.setBagOpen);
 
   return (
-    <header className="fixed inset-x-0 top-0 z-40 flex h-16 items-center justify-between bg-white pr-3 pl-5 text-ink">
-      <Link to="/" hash="top" className="font-display text-sm tracking-[0.42em]">
+    <header className="fixed inset-x-0 top-0 z-40 flex h-16 items-center justify-between border-b border-ink/[0.06] bg-white/90 pr-3 pl-6 text-ink backdrop-blur-md lg:px-10">
+      <Link to="/" hash="top" className="font-mark text-[13px] tracking-[0.5em]">
         RENSÉ
       </Link>
       <button
@@ -28,9 +28,9 @@ function SiteHeader() {
         aria-label="Open bag"
         onClick={() => openBag(true)}
       >
-        <ShoppingBag className="size-5 text-gold" strokeWidth={1.25} aria-hidden="true" />
+        <ShoppingBag className="size-5 text-ink" strokeWidth={1} aria-hidden="true" />
         {qty > 0 && (
-          <span className="absolute top-1.5 right-1.5 font-serif text-[11px] text-gold tabular-nums">{qty}</span>
+          <span className="absolute top-1.5 right-1 text-[10px] text-wine tabular-nums">{qty}</span>
         )}
       </button>
     </header>
@@ -39,61 +39,67 @@ function SiteHeader() {
 
 function SiteFooter() {
   return (
-    <footer className="border-t border-ink/10 bg-white">
-      <div className="mx-auto grid max-w-6xl gap-7 px-6 py-8 sm:grid-cols-3 sm:gap-10 sm:py-12">
+    <footer className="bg-cream">
+      <div className="mx-auto grid max-w-6xl gap-12 px-8 py-20 sm:grid-cols-3 sm:gap-10 lg:py-24">
         <div>
-          <p className="font-display text-2xl tracking-word text-ink">RENSÉ</p>
-          <p className="mt-1.5 text-base text-mute">A private transformation</p>
+          <p className="font-mark text-xl tracking-[0.4em] text-ink">RENSÉ</p>
+          <p className="mt-3 font-serif text-lg text-mute italic">A private transformation</p>
         </div>
         <div>
-          <p className="text-xs tracking-label text-gold uppercase">Rensé Advisory</p>
-          <p className="mt-2 font-serif text-lg leading-snug text-ink">
+          <p className="eyebrow">Rensé Advisory</p>
+          <p className="mt-4 text-[15px] leading-relaxed text-ink">
             Brommavägen 7
             <br />
             Sweden
           </p>
           <a
             href="mailto:hello@rense.se"
-            className="mt-2 inline-block font-serif text-lg text-ink underline decoration-ink/30 underline-offset-4"
+            className="mt-2 inline-block text-[15px] text-ink underline decoration-ink/25 underline-offset-4"
           >
             hello@rense.se
           </a>
         </div>
         <div>
-          <p className="text-xs tracking-label text-gold uppercase">Delivery</p>
-          <p className="mt-2 font-serif text-lg text-ink">Sweden, 1–4 business days</p>
-          <p className="mt-1 font-serif text-lg text-ink">Europe, 2–7 business days</p>
+          <p className="eyebrow">Delivery</p>
+          <p className="mt-4 text-[15px] leading-relaxed text-ink">Sweden, 1–4 business days</p>
+          <p className="text-[15px] leading-relaxed text-ink">Europe, 2–7 business days</p>
           <Link
             to="/returns"
-            className="mt-3 block font-serif text-lg text-ink underline decoration-ink/30 underline-offset-4"
+            className="mt-4 block text-[15px] text-ink underline decoration-ink/25 underline-offset-4"
           >
             Refund policy
           </Link>
           <Link
             to="/privacy"
-            className="mt-1.5 block font-serif text-lg text-ink underline decoration-ink/30 underline-offset-4"
+            className="mt-1.5 block text-[15px] text-ink underline decoration-ink/25 underline-offset-4"
           >
             Privacy notice
           </Link>
         </div>
       </div>
-      <div className="border-t border-ink/10 py-6">
+      <div className="border-t border-ink/[0.08] py-8">
         <PayMarks />
       </div>
     </footer>
   );
 }
 
+/** Quiet, monochrome payment marks: present for trust, never louder than the product. */
 export function PayMarks({ className = "" }: { className?: string }) {
   return (
-    <div className={`mt-5 flex flex-col items-center gap-2 ${className}`}>
-      <p className="text-sm text-mute">Secure payment</p>
-      <div className="flex items-center justify-center gap-1.5" aria-label="Visa, Mastercard, American Express and Klarna">
-        <Visa />
-        <Mastercard />
-        <Amex />
-        <Klarna />
-      </div>
+    <div className={`flex flex-col items-center gap-2.5 ${className}`}>
+      <p className="text-[10px] tracking-[0.28em] text-mute uppercase">Secure payment</p>
+      <ul
+        role="img"
+        className="flex items-center justify-center gap-2 text-[10px] font-medium tracking-[0.12em] text-mute/80"
+        aria-label="Visa, Mastercard, American Express and Klarna"
+      >
+        {["VISA", "MASTERCARD", "AMEX", "KLARNA"].map((mark) => (
+          <li key={mark} className="rounded-[3px] border border-ink/10 px-2 py-1" aria-hidden="true">
+            {mark}
+          </li>
+        ))}
+      </ul>
     </div>
   );
 }
@@ -108,62 +114,23 @@ const STEPS = [
 
 export function Steps() {
   return (
-    <section className="relative mx-auto mt-10 w-full max-w-3xl" aria-label="How it works">
-      <h2 className="mb-6 text-center font-display text-3xl text-ink">How it works</h2>
-      <div className="pointer-events-none absolute inset-x-8 top-2 h-24 rounded-full bg-[#f3ddd8]/50 blur-3xl" aria-hidden="true" />
-      <ol className="relative grid grid-cols-3 gap-2 sm:gap-4">
+    <section className="section-y mx-auto w-full max-w-5xl px-8" aria-label="How it works">
+      <p className="eyebrow text-center">The method</p>
+      <h2 className="rise mt-5 text-center text-[2.6rem] font-light text-ink lg:text-6xl">How it works</h2>
+      <ol className="mx-auto mt-14 max-w-sm lg:mt-20 lg:grid lg:max-w-none lg:grid-cols-3 lg:gap-16">
         {STEPS.map((step, index) => (
           <li
             key={index}
-            className="flex aspect-square flex-col items-center rounded-[1.15rem] border border-white/60 bg-white/35 px-1.5 pt-2.5 pb-2 text-center text-ink shadow-[0_10px_28px_rgba(90,70,40,0.08),inset_0_1px_0_rgba(255,255,255,0.85)] backdrop-blur-md backdrop-saturate-150 sm:rounded-[1.6rem] sm:px-4 sm:pt-6 sm:pb-4"
+            className="rise border-t border-ink/10 py-8 text-center first:border-t-0 first:pt-0 lg:border-t-0 lg:py-0"
           >
-            <span className="font-display text-[1.35rem] leading-none text-gold sm:text-4xl">
-              {String(index + 1).padStart(2, "0")}
+            <span className="block font-display text-5xl leading-none font-light text-gold italic">
+              {index + 1}
             </span>
-            <span className="mt-1 block h-px w-4 bg-gold/50 sm:mt-3 sm:w-8" />
-            <p className="mt-4 px-0.5 font-serif text-[12px] leading-[1.15] text-[#4a433c] sm:mt-6 sm:text-lg sm:leading-snug">
-              {step}
-            </p>
+            <p className="mx-auto mt-5 max-w-[17rem] font-serif text-[1.35rem] leading-snug text-ink">{step}</p>
           </li>
         ))}
       </ol>
     </section>
-  );
-}
-
-function Klarna() {
-  return (
-    <span className="inline-flex h-[22px] items-center rounded-[4px] bg-[#FFB3C7] px-1.5 text-[11px] font-bold tracking-tight text-black">
-      Klarna
-    </span>
-  );
-}
-
-function Visa() {
-  return (
-    <span className="inline-flex h-[22px] w-9 items-center justify-center rounded-[4px] bg-[#1a1f71] text-[11px] font-bold tracking-tight text-white italic">
-      VISA
-    </span>
-  );
-}
-
-function Mastercard() {
-  return (
-    <span className="inline-flex h-[22px] w-9 items-center justify-center rounded-[4px] bg-white ring-1 ring-ink/15">
-      <svg viewBox="0 0 36 22" className="h-4 w-7" aria-hidden="true">
-        <circle cx="14" cy="11" r="7" fill="#eb001b" />
-        <circle cx="22" cy="11" r="7" fill="#f79e1b" />
-        <path d="M18 5.8a7 7 0 0 1 0 10.4 7 7 0 0 1 0-10.4z" fill="#ff5f00" />
-      </svg>
-    </span>
-  );
-}
-
-function Amex() {
-  return (
-    <span className="inline-flex h-[22px] items-center rounded-[4px] bg-[#2e77bc] px-1.5 text-[9px] font-bold tracking-tight text-white">
-      AMEX
-    </span>
   );
 }
 

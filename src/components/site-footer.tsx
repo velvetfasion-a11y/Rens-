@@ -5,7 +5,7 @@ export function SiteFooter() {
     <footer className="border-t border-ivory/15 bg-ink">
       <div className="mx-auto grid max-w-6xl gap-12 px-6 py-16 sm:grid-cols-3">
         <div>
-          <p className="font-display text-2xl tracking-word text-ivory">RENSÉ</p>
+          <p className="font-mark text-2xl tracking-word text-ivory">RENSÉ</p>
           <p className="mt-3 text-lg text-mute">A private transformation</p>
         </div>
         <div>

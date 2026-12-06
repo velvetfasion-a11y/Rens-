@@ -37,17 +37,17 @@ export function MobileBuyBar({ label }: { label: string }) {
       <div className="h-[72px] lg:hidden" aria-hidden="true" />
       <div
         aria-hidden={!show}
-        className={`fixed inset-x-0 bottom-0 z-30 border-t border-ink/10 bg-white/95 backdrop-blur transition-transform duration-200 lg:hidden ${
+        className={`fixed inset-x-0 bottom-0 z-30 border-t border-ink/[0.06] bg-white/90 backdrop-blur-md transition-transform duration-200 lg:hidden ${
           show ? "translate-y-0" : "pointer-events-none translate-y-full"
         }`}
         style={{ paddingBottom: "env(safe-area-inset-bottom)" }}
       >
-        <div className="mx-auto flex max-w-md items-center justify-between gap-3 px-4 py-2.5">
+        <div className="mx-auto flex max-w-md items-center justify-between gap-4 px-5 py-3">
           <div className="min-w-0">
-            <p className="font-display text-xl leading-none text-ink tabular-nums">
+            <p className="text-base leading-none font-normal text-ink tabular-nums">
               {JOURNAL.price} kr
             </p>
-            <p className="mt-1 truncate text-[11px] tracking-wide text-mute">
+            <p className="mt-1.5 truncate text-[11px] text-mute">
               Shipping {SHIPPING.sweden} kr Sweden · {SHIPPING.international} kr
               Europe
             </p>
@@ -56,7 +56,7 @@ export function MobileBuyBar({ label }: { label: string }) {
             type="button"
             tabIndex={show ? 0 : -1}
             onClick={add}
-            className="press h-11 shrink-0 rounded-full border border-gold px-6 text-[11px] tracking-label text-ink uppercase"
+            className="btn-primary press h-12! shrink-0 px-6!"
           >
             {label}
           </button>

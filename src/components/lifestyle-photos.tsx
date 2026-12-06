@@ -22,24 +22,28 @@ const BLOCKS = [
 export function LifestylePhotos() {
   return (
     <section aria-label="The journal, in use" className="bg-white">
-      {BLOCKS.map((block) => (
-        <article key={block.src} className="bg-white">
+      {BLOCKS.map((block, index) => (
+        <article
+          key={block.src}
+          className="lg:mx-auto lg:grid lg:max-w-6xl lg:grid-cols-2 lg:items-center lg:gap-20 lg:px-10 lg:py-16"
+        >
           <img
             src={block.src}
             srcSet={block.srcSet}
-            sizes="100vw"
+            sizes="(min-width: 1024px) 50vw, 100vw"
             alt={block.alt}
             width={block.width}
             height={block.height}
             loading="lazy"
             decoding="async"
-            className="block h-auto w-full"
+            className={`block aspect-[4/5] h-auto w-full object-cover ${index % 2 ? "lg:order-2" : ""}`}
           />
-          <div className="px-6 py-10 text-center sm:py-14">
-            <h2 className="font-serif text-[1.85rem] leading-snug text-ink sm:text-4xl">
+          <div className="section-y px-8 text-center lg:py-0 lg:text-left">
+            <p className="eyebrow">{index === 0 ? "The ritual" : "The promise"}</p>
+            <h2 className="rise mt-5 text-[2.6rem] leading-[1.05] font-light text-ink lg:text-6xl">
               {block.title}
             </h2>
-            <p className="mx-auto mt-3 max-w-md font-serif text-lg leading-snug text-mute">
+            <p className="rise mx-auto mt-5 max-w-xs font-serif text-xl leading-snug text-mute lg:mx-0 lg:max-w-sm">
               {block.text}
             </p>
           </div>

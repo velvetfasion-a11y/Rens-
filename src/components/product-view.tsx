@@ -60,77 +60,79 @@ export function ProductView({ bagLabel }: { bagLabel: string }) {
     <section
       ref={section}
       id="product"
-      className="scroll-mt-16 bg-white pb-10 lg:mx-auto lg:grid lg:max-w-6xl lg:grid-cols-2 lg:items-center lg:gap-x-16 lg:px-10"
+      className="scroll-mt-16 bg-white"
     >
-      <Gallery />
-      <div className="mx-auto w-full max-w-md px-5 pt-8 text-center lg:mx-0 lg:max-w-none lg:px-0 lg:pt-0 lg:text-left">
-        <p className="font-display text-3xl text-ink tabular-nums">{JOURNAL.price} kr</p>
-        <p className="mt-1 text-[13px] tracking-wide text-mute">
-          Shipping {SHIPPING.sweden} kr Sweden · {SHIPPING.international} kr Europe · free from {SHIPPING.freeFrom} journals
-        </p>
-        <p className="mx-auto mt-3 max-w-xs font-serif text-lg leading-snug text-mute italic lg:mx-0 lg:max-w-sm">
-          A guided journal, to break patterns, and live a better life.
-        </p>
-        <p className="mt-3 inline-flex items-center gap-2 text-[11px] tracking-[0.18em] text-mute uppercase">
-          <span className="inline-flex gap-0.5 text-gold" aria-hidden="true">
-            {Array.from({ length: 5 }, (_, star) => (
-              <Star key={star} className="size-3 fill-gold" strokeWidth={0} />
-            ))}
-          </span>
-          {REVIEWS.length} reviews
-        </p>
-        <div className="mt-4 flex justify-center lg:justify-start">
+      <div className="lg:mx-auto lg:grid lg:max-w-6xl lg:grid-cols-[1.1fr_1fr] lg:items-center lg:gap-x-20 lg:px-10 lg:py-24">
+        <Gallery />
+        <div className="mx-auto w-full max-w-sm px-8 pt-12 pb-20 text-center lg:mx-0 lg:max-w-md lg:px-0 lg:py-0 lg:text-left">
+          <p className="eyebrow">Rensé</p>
+          <h2 className="mt-5 text-[2.75rem] leading-[1.02] font-light text-ink lg:text-6xl">
+            The Guided Healing Journal
+          </h2>
+          <p className="mx-auto mt-5 max-w-[19rem] font-serif text-xl leading-snug text-mute italic lg:mx-0">
+            A guided journal, to break patterns, and live a better life.
+          </p>
+          <div className="mt-8 flex items-center justify-center gap-4 lg:justify-start">
+            <p className="text-lg font-normal text-ink tabular-nums">{JOURNAL.price} kr</p>
+            <span className="h-4 w-px bg-ink/15" aria-hidden="true" />
+            <p className="inline-flex items-center gap-2 text-[11px] tracking-[0.2em] text-mute uppercase">
+              <span className="inline-flex gap-0.5 text-gold" aria-hidden="true">
+                {Array.from({ length: 5 }, (_, star) => (
+                  <Star key={star} className="size-2.5 fill-gold" strokeWidth={0} />
+                ))}
+              </span>
+              {REVIEWS.length} reviews
+            </p>
+          </div>
           <button
             type="button"
             data-buy-button
-            className="press h-12 min-w-52 rounded-full border border-gold px-8 text-[11px] tracking-label text-ink uppercase"
+            className="btn-primary press mt-9 w-full"
             onClick={add}
           >
             {bagLabel}
           </button>
+          <p className="mt-6 text-[13px] leading-relaxed text-mute">
+            Shipping {SHIPPING.sweden} kr Sweden · {SHIPPING.international} kr Europe
+            <br />
+            Free shipping from {SHIPPING.freeFrom} journals
+            <br />
+            <Link to="/returns" className="underline decoration-ink/20 underline-offset-4">
+              14-day returns
+            </Link>{" "}
+            · Ships in 1–7 days
+          </p>
+          <PayMarks className="mt-8 lg:items-start" />
         </div>
-        <p className="mt-4 text-[13px] tracking-wide text-mute">
-          <Link to="/returns" className="underline decoration-gold/60 underline-offset-4">
+      </div>
+      <div className="bg-cream">
+        <Steps />
+      </div>
+      <Reviews index={review} setIndex={setReview} />
+      <div className="section-y bg-blush px-8 text-center">
+        <p className="eyebrow">Is this you?</p>
+        <ul className="mx-auto mt-8 max-w-sm space-y-4 font-serif text-[1.65rem] leading-snug font-light text-ink lg:text-3xl">
+          <li className="rise">Not seeing growth in your life?</li>
+          <li className="rise">Stuck with limiting beliefs?</li>
+          <li className="rise">Desire a better life?</li>
+        </ul>
+        <button
+          type="button"
+          data-buy-button
+          className="btn-primary press mt-12 w-full max-w-xs"
+          onClick={add}
+        >
+          {bagLabel}
+        </button>
+        <p className="mt-5 text-[13px] text-mute">
+          <Link to="/returns" className="underline decoration-ink/20 underline-offset-4">
             14-day returns
           </Link>
-          <span className="mx-2 text-gold" aria-hidden="true">
+          <span className="mx-2" aria-hidden="true">
             ·
           </span>
           Ships in 1–7 days
         </p>
-        <PayMarks className="lg:items-start" />
-      </div>
-      <div className="lg:col-span-2">
-        <Steps />
-      </div>
-      <div className="lg:col-span-2">
-        <Reviews index={review} setIndex={setReview} />
-        <div className="mx-auto w-full max-w-md px-5 pb-4 text-center">
-          <p className="text-[11px] tracking-[0.28em] text-gold uppercase">Is this you?</p>
-          <ul className="mt-4 space-y-3 font-serif text-xl leading-snug text-ink">
-            <li>Not seeing growth in your life?</li>
-            <li>Stuck with limiting beliefs?</li>
-            <li>Desire a better life?</li>
-          </ul>
-          <button
-            type="button"
-            data-buy-button
-            className="press mt-8 h-12 min-w-52 rounded-full border border-gold px-8 text-[11px] tracking-label text-ink uppercase"
-            onClick={add}
-          >
-            {bagLabel}
-          </button>
-          <p className="mt-4 text-[13px] tracking-wide text-mute">
-            <Link to="/returns" className="underline decoration-gold/60 underline-offset-4">
-              14-day returns
-            </Link>
-            <span className="mx-2 text-gold" aria-hidden="true">
-              ·
-            </span>
-            Ships in 1–7 days
-          </p>
-          <PayMarks />
-        </div>
       </div>
     </section>
   );
@@ -147,7 +149,7 @@ function Gallery() {
   };
 
   return (
-    <div className="bg-white pt-4 lg:pt-0">
+    <div className="bg-cream lg:rounded-[2px]">
       <div className="relative">
         <button
           type="button"
@@ -176,7 +178,7 @@ function Gallery() {
           {IMAGES.map((item, imageIndex) => (
             <div
               key={item.src}
-              className="relative aspect-square w-full shrink-0 snap-center overflow-hidden bg-white lg:aspect-4/5"
+              className="relative aspect-[4/5] w-full shrink-0 snap-center overflow-hidden bg-cream"
             >
               <img
                 src={item.src}
@@ -186,12 +188,12 @@ function Gallery() {
                 height={item.h}
                 loading="lazy"
                 decoding="async"
-                className="absolute inset-0 h-full w-full object-contain p-10 sm:p-16 lg:p-12"
+                className="absolute inset-0 h-full w-full object-contain p-12 mix-blend-multiply sm:p-16 lg:p-16"
               />
               {imageIndex === 0 && (
                 <div className="pointer-events-none absolute inset-10 flex items-center justify-center sm:inset-16 lg:inset-12">
                   <div className="relative h-full aspect-[842/1289]">
-                    <span className="absolute -top-6 -left-7 block size-28">
+                    <span className="absolute -top-5 -left-6 block size-20 sm:size-24">
                       <img
                         src="/images/limited-seal.webp"
                         width={400}
@@ -210,14 +212,14 @@ function Gallery() {
           ))}
         </div>
       </div>
-      <div className="relative z-10 mt-1 flex justify-center gap-2">
+      <div className="relative z-10 flex justify-center gap-2.5 pb-6">
         {IMAGES.map((item, imageIndex) => (
           <button
             key={item.src}
             type="button"
             aria-label={`Show image ${imageIndex + 1}`}
             onClick={() => go(imageIndex)}
-            className={`h-0.5 w-6 ${imageIndex === index ? "bg-ink" : "bg-ink/20"}`}
+            className={`size-1.5 rounded-full transition-colors ${imageIndex === index ? "bg-ink/70" : "bg-ink/15"}`}
           />
         ))}
       </div>
@@ -235,34 +237,37 @@ function Reviews({ index, setIndex }: { index: number; setIndex: Dispatch<SetSta
   }, [index]);
 
   return (
-    <section className="bg-white px-5 py-10" aria-label="Reviews">
-      <h2 className="mb-6 text-center font-display text-3xl text-ink">Reviews</h2>
-      <div className="relative mx-auto flex w-full max-w-md items-center justify-center">
+    <section className="section-y bg-white px-8" aria-label="Reviews">
+      <p className="eyebrow text-center">In their words</p>
+      <div className="relative mx-auto mt-10 flex w-full max-w-xl items-center justify-center">
         <button
           type="button"
-          className="press absolute left-0 z-10 grid size-9 place-items-center text-ink"
+          className="press absolute -left-4 z-10 grid size-10 place-items-center text-ink/50 hover:text-ink"
           aria-label="Previous review"
           onClick={() => step(-1)}
         >
-          <ChevronLeft className="size-5" strokeWidth={1.5} />
+          <ChevronLeft className="size-5" strokeWidth={1} />
         </button>
-        <article className="mx-9 flex min-h-72 w-full flex-col items-center justify-center rounded-[1.35rem] bg-white px-6 py-8 text-center shadow-[0_16px_40px_rgba(12,10,9,0.12)]">
+        <figure className="mx-8 flex min-h-64 w-full flex-col items-center justify-center text-center">
           <span className="inline-flex gap-1 text-gold" aria-hidden="true">
             {Array.from({ length: 5 }, (_, star) => (
-              <Star key={star} className="size-5 fill-gold" strokeWidth={0} />
+              <Star key={star} className="size-3 fill-gold" strokeWidth={0} />
             ))}
           </span>
-          <p className="mt-5 font-sans text-[15px] leading-relaxed text-ink">{item.quote}</p>
-          <p className="mt-6 text-base font-semibold text-ink">{item.name}</p>
-          <p className="mt-1 text-sm text-mute">{item.city}</p>
-        </article>
+          <blockquote className="mt-7 font-serif text-[1.5rem] leading-snug font-light text-ink italic lg:text-[1.9rem]">
+            “{item.quote}”
+          </blockquote>
+          <figcaption className="mt-7 text-[11px] tracking-[0.28em] text-mute uppercase">
+            {item.name} · {item.city}
+          </figcaption>
+        </figure>
         <button
           type="button"
-          className="press absolute right-0 z-10 grid size-9 place-items-center text-ink"
+          className="press absolute -right-4 z-10 grid size-10 place-items-center text-ink/50 hover:text-ink"
           aria-label="Next review"
           onClick={() => step(1)}
         >
-          <ChevronRight className="size-5" strokeWidth={1.5} />
+          <ChevronRight className="size-5" strokeWidth={1} />
         </button>
       </div>
     </section>
