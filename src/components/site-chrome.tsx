@@ -89,17 +89,17 @@ export function PayMarks({ className = "" }: { className?: string }) {
   return (
     <div className={`flex flex-col items-center gap-2.5 ${className}`}>
       <p className="text-[10px] tracking-[0.28em] text-mute uppercase">Secure payment</p>
-      <ul
+      <div
         role="img"
-        className="flex items-center justify-center gap-2 text-[10px] font-medium tracking-[0.12em] text-mute/80"
+        className="flex items-center justify-center gap-2 text-[10px] font-medium tracking-[0.12em] text-mute"
         aria-label="Visa, Mastercard, American Express and Klarna"
       >
         {["VISA", "MASTERCARD", "AMEX", "KLARNA"].map((mark) => (
-          <li key={mark} className="rounded-[3px] border border-ink/10 px-2 py-1" aria-hidden="true">
+          <span key={mark} className="rounded-[3px] border border-ink/10 px-2 py-1" aria-hidden="true">
             {mark}
-          </li>
+          </span>
         ))}
-      </ul>
+      </div>
     </div>
   );
 }

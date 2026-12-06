@@ -212,15 +212,19 @@ function Gallery() {
           ))}
         </div>
       </div>
-      <div className="relative z-10 flex justify-center gap-2.5 pb-6">
+      <div className="relative z-10 flex justify-center gap-0.5 pb-4">
         {IMAGES.map((item, imageIndex) => (
           <button
             key={item.src}
             type="button"
             aria-label={`Show image ${imageIndex + 1}`}
             onClick={() => go(imageIndex)}
-            className={`size-1.5 rounded-full transition-colors ${imageIndex === index ? "bg-ink/70" : "bg-ink/15"}`}
-          />
+            className="group grid size-6 place-items-center"
+          >
+            <span
+              className={`size-1.5 rounded-full transition-colors ${imageIndex === index ? "bg-ink/70" : "bg-ink/15"}`}
+            />
+          </button>
         ))}
       </div>
     </div>
