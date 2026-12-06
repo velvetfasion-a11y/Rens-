@@ -1,5 +1,6 @@
 import { timingSafeEqual } from "node:crypto";
-import { shippingDays, type ShipRegion } from "@/data/journal";
+import { regionForPlace } from "@/data/countries";
+import { shippingDays } from "@/data/journal";
 
 const places: Record<string, string> = {
   sweden: "Sweden",
@@ -104,7 +105,7 @@ export async function sendShipped(id: string, trackingInput = "") {
   const order = rows[0];
   if (!order) throw new Error("That order was not found.");
   if (order.shipped_at) return;
-  const country = order.country as ShipRegion;
+  const region = regionForPlace(order.country);
   const { sendOnTheWay } = await import("@/lib/mail.server");
   await sendOnTheWay({
     customerEmail: order.customer_email,
@@ -113,7 +114,7 @@ export async function sendShipped(id: string, trackingInput = "") {
     postal: order.postal,
     city: order.city,
     country: places[order.country] ?? order.country,
-    days: shippingDays(country),
+    days: shippingDays(region),
     qty: Number(order.qty),
     trackingNumber,
   });

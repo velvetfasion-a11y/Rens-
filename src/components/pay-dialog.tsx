@@ -1,13 +1,22 @@
 import { useState } from "react";
 import * as Dialog from "@radix-ui/react-dialog";
 import { ChevronLeft, X } from "lucide-react";
+import { AddressField } from "@/components/address-field";
 import { EmbeddedPay } from "@/components/embedded-pay";
+import {
+  COUNTRIES,
+  needsPostcode,
+  needsState,
+  postcodeLabel,
+  regionForCountry,
+  showsState,
+  stateLabel,
+} from "@/data/countries";
 import {
   formatPrice,
   JOURNAL,
   shippingCost,
   shippingDays,
-  type ShipRegion,
 } from "@/data/journal";
 import { useAtelier } from "@/lib/atelier";
 import { type OrderInput } from "@/lib/orders";
@@ -24,12 +33,16 @@ export function PayDialog() {
   const [address, setAddress] = useState("");
   const [postal, setPostal] = useState("");
   const [city, setCity] = useState("");
-  const [country, setCountry] = useState<ShipRegion>("");
+  const [state, setState] = useState("");
+  const [countryCode, setCountryCode] = useState("SE");
   const [agreed, setAgreed] = useState(false);
 
   const goods = JOURNAL.price * qty;
+  const country = countryCode ? regionForCountry(countryCode) : "";
+  const postalOk = Boolean(postal.trim()) || !needsPostcode(countryCode);
+  const stateOk = Boolean(state.trim()) || !needsState(countryCode);
   const addressReady = Boolean(
-    address.trim() && postal.trim() && city.trim() && country,
+    address.trim() && postalOk && city.trim() && stateOk && country,
   );
   const delivery = addressReady ? shippingCost(qty, country) : null;
   const due = goods + (delivery ?? 0);
@@ -52,11 +65,15 @@ export function PayDialog() {
     if (
       !fullName.trim() ||
       !address.trim() ||
-      !postal.trim() ||
+      !postalOk ||
       !city.trim() ||
       !country
     ) {
       setError("Enter the name and the address for delivery.");
+      return;
+    }
+    if (!stateOk) {
+      setError(`Enter the ${stateLabel(countryCode).toLowerCase()}.`);
       return;
     }
     if (!agreed) {
@@ -72,6 +89,8 @@ export function PayDialog() {
       postal,
       city,
       country,
+      countryCode,
+      state: showsState(countryCode) ? state : "",
       qty,
       method: "card",
       phone,
@@ -186,15 +205,23 @@ export function PayDialog() {
                     autoComplete="tel"
                     type="tel"
                   />
-                  <Field
+                  <AddressField
                     label="Address"
                     value={address}
                     onChange={setAddress}
-                    autoComplete="street-address"
+                    country={countryCode}
+                    autoComplete="address-line1"
+                    onPick={(pick) => {
+                      setAddress(pick.line);
+                      setPostal(pick.postcode);
+                      setCity(pick.city);
+                      setState(pick.state);
+                      setCountryCode(pick.countryCode);
+                    }}
                   />
                   <div className="grid grid-cols-2 gap-3">
                     <Field
-                      label="Postcode"
+                      label={postcodeLabel(countryCode)}
                       value={postal}
                       onChange={setPostal}
                       autoComplete="postal-code"
@@ -206,22 +233,30 @@ export function PayDialog() {
                       autoComplete="address-level2"
                     />
                   </div>
+                  {showsState(countryCode) ? (
+                    <Field
+                      label={stateLabel(countryCode)}
+                      value={state}
+                      onChange={setState}
+                      autoComplete="address-level1"
+                    />
+                  ) : null}
                   <label className="mt-4 block">
                     <span className="text-[11px] tracking-wide text-mute">
                       Country
                     </span>
                     <select
-                      value={country}
-                      autoComplete="country-name"
-                      onChange={(event) =>
-                        setCountry(event.target.value as ShipRegion)
-                      }
+                      value={countryCode}
+                      autoComplete="country"
+                      onChange={(event) => setCountryCode(event.target.value)}
                       className="pay-field mt-1"
                     >
                       <option value="">Select</option>
-                      <option value="sweden">Sweden</option>
-                      <option value="europe">Europe</option>
-                      <option value="world">Outside Europe</option>
+                      {COUNTRIES.map(([code, name]) => (
+                        <option key={code} value={code}>
+                          {name}
+                        </option>
+                      ))}
                     </select>
                   </label>
                   {addressReady && delivery !== null ? (

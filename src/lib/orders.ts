@@ -2,6 +2,7 @@ import { createServerFn } from "@tanstack/react-start";
 import { getRequest } from "@tanstack/react-start/server";
 import { JOURNAL, shippingCost, shippingDays, type ShipRegion } from "@/data/journal";
 import { stripeClient } from "@/lib/stripe.server";
+import { countryName, isCountryCode, needsPostcode, regionForCountry } from "@/data/countries";
 
 const SHOP = "hello@rense.se";
 
@@ -10,6 +11,11 @@ const countries: Record<Exclude<ShipRegion, "">, string> = {
   europe: "Europe",
   world: "Outside Europe",
 };
+
+/** The country as written on labels and emails: the real country, or the old band for orders without one. */
+function placeOf(order: OrderInput) {
+  return order.countryCode ? countryName(order.countryCode) : countries[order.country];
+}
 
 export const methods = {
   apple: "Apple Pay",
@@ -24,7 +30,12 @@ export type OrderInput = {
   address: string;
   postal: string;
   city: string;
+  /** Shipping band, always derived from the country when there is one. */
   country: Exclude<ShipRegion, "">;
+  /** ISO 3166-1 alpha-2. Empty only for orders placed before the worldwide country list. */
+  countryCode: string;
+  /** State or province for countries where it belongs in the address. Folded into city by readOrder. */
+  state?: string;
   qty: number;
   method: keyof typeof methods;
   /** Optional. Shown on /dispatch so it can be pasted into PostNord for SMS notices. */
@@ -42,16 +53,22 @@ export function readOrder(input: unknown): OrderInput {
   const email = clean(String(raw.email ?? ""), 200);
   const address = clean(String(raw.address ?? ""), 300);
   const postal = clean(String(raw.postal ?? ""), 20);
-  const city = clean(String(raw.city ?? ""), 120);
+  const baseCity = clean(String(raw.city ?? ""), 120);
   const phone = clean(String(raw.phone ?? ""), 30);
-  const country = raw.country;
+  const rawCode = String(raw.countryCode ?? "").trim().toUpperCase();
+  const countryCode = isCountryCode(rawCode) ? rawCode : "";
+  const state = clean(String(raw.state ?? ""), 80);
   const method = raw.method;
   const qty = Number(raw.qty);
-  if (!name || !address || !postal || !city) throw new Error("Enter the name and the address for delivery.");
-  if (!email.includes("@") || !email.includes(".")) throw new Error("Enter an email address.");
-  if (country !== "sweden" && country !== "europe" && country !== "world") {
-    throw new Error("Choose a country.");
+  let country: Exclude<ShipRegion, ""> | null = null;
+  if (countryCode) country = regionForCountry(countryCode);
+  else if (raw.country === "sweden" || raw.country === "europe" || raw.country === "world") country = raw.country;
+  const postalOptional = countryCode !== "" && !needsPostcode(countryCode);
+  if (!name || !address || !baseCity || (!postal && !postalOptional)) {
+    throw new Error("Enter the name and the address for delivery.");
   }
+  if (!email.includes("@") || !email.includes(".")) throw new Error("Enter an email address.");
+  if (!country) throw new Error("Choose a country.");
   if (method !== "apple" && method !== "card" && method !== "paypal" && method !== "klarna") {
     throw new Error("Choose a way to pay.");
   }
@@ -59,11 +76,14 @@ export function readOrder(input: unknown): OrderInput {
   if (phone && !/^\+?[0-9 ()-]{6,30}$/.test(phone)) {
     throw new Error("Enter a valid phone number, or leave it empty.");
   }
-  return { name, email, address, postal, city, country, qty, method, phone };
+  // There is no state column: it travels with the city ("Portland, Oregon") so labels, mail and Stripe all carry it.
+  const city =
+    state && !baseCity.toLowerCase().includes(state.toLowerCase()) ? `${baseCity}, ${state}`.slice(0, 200) : baseCity;
+  return { name, email, address, postal, city, country, countryCode, qty, method, phone };
 }
 
 function orderText(order: OrderInput, goods: number, delivery: number) {
-  const place = countries[order.country];
+  const place = placeOf(order);
   const days = shippingDays(order.country);
   return [
     "New order for the Guided Healing Journal.",
@@ -90,7 +110,7 @@ function orderText(order: OrderInput, goods: number, delivery: number) {
 }
 
 function receiptText(order: OrderInput, _goods: number, _delivery: number) {
-  const place = countries[order.country];
+  const place = placeOf(order);
   const days = shippingDays(order.country);
   return [
     "Thank you. Your order is confirmed.",
@@ -157,6 +177,7 @@ function checkoutBase(order: OrderInput) {
       postcode: order.postal,
       city: order.city,
       country: order.country,
+      country_code: order.countryCode,
       quantity: String(order.qty),
       method: order.method,
       ...(order.phone ? { phone: order.phone } : {}),
@@ -266,6 +287,7 @@ function readOrderFromSessionMeta(meta: Record<string, string | undefined>): Ord
       postal: meta.postcode,
       city: meta.city,
       country: meta.country,
+      countryCode: meta.country_code,
       qty: meta.quantity,
       method: meta.method,
       phone: meta.phone,
@@ -322,7 +344,7 @@ export const fulfillCheckoutSession = createServerFn({ method: "POST" })
       const goods = JOURNAL.price * order.qty;
       const delivery = shippingCost(order.qty, order.country) ?? 0;
       const total = goods + delivery;
-      const place = countries[order.country];
+      const place = placeOf(order);
       const days = shippingDays(order.country);
 
       if (await orderAlreadyStored(session.id)) {
