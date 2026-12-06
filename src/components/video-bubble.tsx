@@ -9,6 +9,7 @@ export function VideoBubble() {
   const videoRef = useRef<HTMLVideoElement>(null);
   const [ready, setReady] = useState(false);
   const [paused, setPaused] = useState(false);
+  const userPausedRef = useRef(false);
 
   useEffect(() => {
     try {
@@ -32,11 +33,50 @@ export function VideoBubble() {
 
   useEffect(() => {
     const video = videoRef.current;
-    if (!video || !ready) return;
+    if (!video || !ready || dialogOpen || paused) return;
     video.muted = true;
     video.defaultMuted = true;
-    if (!paused) void video.play().catch(() => setPaused(true));
-  }, [ready, paused]);
+    video.loop = true;
+
+    const play = () => {
+      if (!video.isConnected || userPausedRef.current) return;
+      video.muted = true;
+      void video.play().catch(() => {
+        // Autoplay was blocked (for example Low Power Mode); retry on the next interaction.
+      });
+    };
+    const restart = () => {
+      video.currentTime = 0;
+      play();
+    };
+    const onPause = () => {
+      // Only the pause button may stop the video; anything else resumes it.
+      if (!document.hidden) window.setTimeout(play, 300);
+    };
+    const onVisible = () => {
+      if (!document.hidden) play();
+    };
+
+    play();
+    video.addEventListener("ended", restart);
+    video.addEventListener("pause", onPause);
+    video.addEventListener("stalled", play);
+    document.addEventListener("visibilitychange", onVisible);
+    window.addEventListener("pageshow", play);
+    window.addEventListener("touchstart", play, { passive: true });
+    window.addEventListener("click", play);
+    window.addEventListener("scroll", play, { passive: true });
+    return () => {
+      video.removeEventListener("ended", restart);
+      video.removeEventListener("pause", onPause);
+      video.removeEventListener("stalled", play);
+      document.removeEventListener("visibilitychange", onVisible);
+      window.removeEventListener("pageshow", play);
+      window.removeEventListener("touchstart", play);
+      window.removeEventListener("click", play);
+      window.removeEventListener("scroll", play);
+    };
+  }, [ready, paused, dialogOpen]);
 
   function close() {
     try {
@@ -50,12 +90,13 @@ export function VideoBubble() {
   function togglePause() {
     const video = videoRef.current;
     if (!video) return;
-    if (video.paused) {
-      video.muted = true;
-      void video.play().then(() => setPaused(false)).catch(() => setPaused(true));
+    if (paused) {
+      userPausedRef.current = false;
+      setPaused(false);
     } else {
-      video.pause();
+      userPausedRef.current = true;
       setPaused(true);
+      video.pause();
     }
   }
 
@@ -74,7 +115,7 @@ export function VideoBubble() {
           muted
           loop
           playsInline
-          preload="none"
+          preload="auto"
           poster="/video/bubble-poster.webp"
           width={360}
           height={512}
