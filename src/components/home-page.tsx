@@ -40,11 +40,11 @@ export function HomePage() {
 
         <ProductView bagLabel={addLabel} />
 
-        <LifestylePhotos />
-
         <HoldingYouBack />
 
         <ImagineALife />
+
+        <LifestylePhotos />
 
         <section
           id="about"
