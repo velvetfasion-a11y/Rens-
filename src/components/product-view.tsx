@@ -149,8 +149,8 @@ function Gallery() {
   };
 
   return (
-    <div className="bg-cream lg:rounded-[2px]">
-      <div className="relative">
+    <div className="overflow-x-clip bg-cream lg:rounded-[2px]">
+      <div className="relative overflow-x-clip">
         <button
           type="button"
           aria-label="Previous image"

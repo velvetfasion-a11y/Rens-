@@ -112,11 +112,17 @@
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
     scroll-behavior: smooth;
+    /* hidden as fallback; clip is the iOS-reliable way to stop sideways page scroll. */
+    overflow-x: hidden;
+    overflow-x: clip;
+    max-width: 100%;
   }
 
   body {
     min-height: 100%;
     overflow-x: hidden;
+    overflow-x: clip;
+    max-width: 100%;
     background: #ffffff;
   }
 

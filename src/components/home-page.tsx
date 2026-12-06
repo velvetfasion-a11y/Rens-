@@ -26,7 +26,7 @@ export function HomePage() {
     <SiteChrome>
       <main>
         <section id="top" className="relative mt-16 bg-[#5a2c33]">
-          <h1 className="sr-only">
+          <h1 className="sr-only max-w-px overflow-hidden whitespace-normal">
             A better life is in your hands. Fights with your partner? Stuck in your business? Unhappy? Take back control. A journal full of relief.
           </h1>
           <HeroStill />
