@@ -7,20 +7,6 @@ import { createStripeCheckout, methods, type OrderInput } from "@/lib/orders";
 
 type Method = OrderInput["method"];
 
-function AppleMark({ light = false }: { light?: boolean }) {
-  return (
-    <span className={`inline-flex items-center gap-1.5 ${light ? "text-white" : "text-black"}`}>
-      <svg viewBox="0 0 24 24" className="size-5 shrink-0" aria-hidden>
-        <path
-          fill="currentColor"
-          d="M16.37 12.72c-.03-2.35 1.92-3.48 2.01-3.54-1.1-1.6-2.8-1.82-3.4-1.84-1.45-.15-2.83.85-3.56.85-.74 0-1.87-.83-3.08-.81-1.58.02-3.05.92-3.86 2.34-1.65 2.86-.42 7.09 1.18 9.41.79 1.14 1.72 2.41 2.95 2.37 1.18-.05 1.63-.76 3.06-.76 1.42 0 1.83.76 3.08.74 1.27-.02 2.08-1.16 2.86-2.3.9-1.31 1.27-2.58 1.29-2.65-.03-.01-2.47-.95-2.5-3.76zM14.7 6.3c.64-.78 1.08-1.86.96-2.94-.93.04-2.05.62-2.72 1.4-.6.69-1.12 1.8-.98 2.86 1.04.08 2.1-.53 2.74-1.32z"
-        />
-      </svg>
-      <span className="text-sm font-medium">Pay</span>
-    </span>
-  );
-}
-
 function MastercardMark() {
   return (
     <svg viewBox="0 0 38 24" className="h-6 w-9" aria-hidden>
@@ -28,15 +14,6 @@ function MastercardMark() {
       <circle cx="24" cy="12" r="8" fill="#F79E1B" />
       <path d="M19 6.2a8 8 0 0 1 0 11.6 8 8 0 0 1 0-11.6z" fill="#FF5F00" />
     </svg>
-  );
-}
-
-function PaypalMark() {
-  return (
-    <span className="text-lg font-bold leading-none tracking-tight">
-      <span style={{ color: "#003087" }}>Pay</span>
-      <span style={{ color: "#009cde" }}>Pal</span>
-    </span>
   );
 }
 
@@ -147,19 +124,13 @@ export function PayDialog() {
             </div>
 
             <p className="mt-5 text-sm font-medium text-neutral-900">Preferred payment</p>
-            <p className="mt-1 text-xs text-neutral-500">You will complete payment securely on Stripe.</p>
+            <p className="mt-1 text-xs text-neutral-500">Card, Klarna or Link, completed securely on Stripe.</p>
             <div className="mt-3 grid grid-cols-2 gap-2">
-              <MethodTile method="apple" current={method} onSelect={setMethod} label="Apple Pay">
-                <AppleMark light />
-              </MethodTile>
-              <MethodTile method="card" current={method} onSelect={setMethod} label="Mastercard">
+              <MethodTile method="card" current={method} onSelect={setMethod} label="Card">
                 <span className="inline-flex items-center gap-2">
                   <MastercardMark />
-                  <span className="text-xs font-semibold text-neutral-800">mastercard</span>
+                  <span className="text-xs font-semibold text-neutral-800">Card</span>
                 </span>
-              </MethodTile>
-              <MethodTile method="paypal" current={method} onSelect={setMethod} label="PayPal">
-                <PaypalMark />
               </MethodTile>
               <MethodTile method="klarna" current={method} onSelect={setMethod} label="Klarna" className="bg-[#FFB3C7]">
                 <KlarnaMark />

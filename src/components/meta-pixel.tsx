@@ -1,3 +1,6 @@
+import { useEffect } from "react";
+import { useRouter } from "@tanstack/react-router";
+
 const PLACEHOLDER_ID = "YOUR_PIXEL_ID";
 const DEFAULT_PIXEL_ID = "1659205962354122";
 
@@ -22,6 +25,59 @@ export function metaPixelBootstrapScript(pixelId: string): string {
   ].join("");
 }
 
+type Fbq = (...args: unknown[]) => void;
+
+/** Product details sent with every shop event. Matches the Stripe checkout line item. */
+export const PIXEL_PRODUCT = {
+  id: "guided-healing-journal",
+  name: "Guided Healing Journal",
+  price: 249,
+  currency: "SEK",
+} as const;
+
+/** Safe no-op on the server, when the pixel is blocked, or when it has not loaded yet. */
+export function pixelTrack(event: string, params?: Record<string, unknown>, options?: { eventID?: string }) {
+  if (typeof window === "undefined") return;
+  try {
+    const fbq = (window as unknown as { fbq?: Fbq }).fbq;
+    if (typeof fbq !== "function") return;
+    if (options?.eventID) fbq("track", event, params ?? {}, { eventID: options.eventID });
+    else if (params) fbq("track", event, params);
+    else fbq("track", event);
+  } catch {
+    /* tracking must never break the shop */
+  }
+}
+
+function productParams(qty: number, value: number) {
+  return {
+    content_ids: [PIXEL_PRODUCT.id],
+    content_name: PIXEL_PRODUCT.name,
+    content_type: "product",
+    contents: [{ id: PIXEL_PRODUCT.id, quantity: qty, item_price: PIXEL_PRODUCT.price }],
+    num_items: qty,
+    value,
+    currency: PIXEL_PRODUCT.currency,
+  };
+}
+
+export function trackViewContent() {
+  pixelTrack("ViewContent", productParams(1, PIXEL_PRODUCT.price));
+}
+
+export function trackAddToCart(qty = 1) {
+  pixelTrack("AddToCart", productParams(qty, PIXEL_PRODUCT.price * qty));
+}
+
+export function trackInitiateCheckout(qty: number, value: number) {
+  pixelTrack("InitiateCheckout", productParams(qty, value));
+}
+
+/** The Stripe session id is the eventID, so a reload or a server-side event cannot count the sale twice. */
+export function trackPurchase(sessionId: string, qty: number, value: number) {
+  pixelTrack("Purchase", productParams(qty, value), { eventID: sessionId });
+}
+
 /** Noscript fallback for the Meta Pixel. Renders on the page itself, not behind a login gate. */
 export function MetaPixelNoscript() {
   const pixelId = getMetaPixelId();
@@ -37,4 +93,22 @@ export function MetaPixelNoscript() {
       />
     </noscript>
   );
+}
+
+/**
+ * The bootstrap script already tracks the first PageView. This fires one more PageView
+ * each time the visitor moves to a different page without a full reload.
+ */
+export function MetaPixelRouteTracker() {
+  const router = useRouter();
+  useEffect(() => {
+    let lastPath = router.state.location.pathname;
+    return router.subscribe("onResolved", () => {
+      const next = router.state.location.pathname;
+      if (next === lastPath) return;
+      lastPath = next;
+      pixelTrack("PageView");
+    });
+  }, [router]);
+  return null;
 }

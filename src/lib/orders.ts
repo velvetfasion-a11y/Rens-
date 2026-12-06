@@ -13,7 +13,7 @@ const countries: Record<Exclude<ShipRegion, "">, string> = {
 
 export const methods = {
   apple: "Apple Pay",
-  card: "Mastercard",
+  card: "Card",
   paypal: "PayPal",
   klarna: "Klarna",
 } as const;
@@ -173,8 +173,8 @@ export type FulfillResult =
   | { status: "missing" }
   | { status: "unpaid" }
   | { status: "failed"; message: string }
-  | { status: "paid"; email: string; message?: string }
-  | { status: "already"; email: string };
+  | { status: "paid"; email: string; qty: number; value: number; message?: string }
+  | { status: "already"; email: string; qty: number; value: number };
 
 function fulfillErrorMessage(err: unknown): string {
   if (err instanceof Error && err.message.trim()) return err.message.trim();
@@ -275,7 +275,7 @@ export const fulfillCheckoutSession = createServerFn({ method: "POST" })
       const days = shippingDays(order.country);
 
       if (await orderAlreadyStored(session.id)) {
-        return { status: "already", email: order.email };
+        return { status: "already", email: order.email, qty: order.qty, value: total };
       }
 
       const shopText = orderText(order, goods, delivery);
@@ -310,8 +310,8 @@ export const fulfillCheckoutSession = createServerFn({ method: "POST" })
       }
 
       return mailMessage
-        ? { status: "paid", email: order.email, message: mailMessage }
-        : { status: "paid", email: order.email };
+        ? { status: "paid", email: order.email, qty: order.qty, value: total, message: mailMessage }
+        : { status: "paid", email: order.email, qty: order.qty, value: total };
     } catch (err) {
       console.error("[fulfillCheckoutSession]", err);
       return { status: "failed", message: fulfillErrorMessage(err) };

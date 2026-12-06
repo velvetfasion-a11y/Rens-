@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState, type FormEvent } from "react";
+import { MobileBuyBar } from "@/components/mobile-buy-bar";
 import { ProductView } from "@/components/product-view";
 import { SiteChrome } from "@/components/site-chrome";
 import { getJournalSaleCapState } from "@/lib/inventory";
@@ -78,15 +79,19 @@ export function HomePage() {
                 <br className="sm:hidden" /> Then live what you find.
               </p>
             </div>
-            <p className="relative mt-10 inline-block text-[11px] tracking-[0.38em] text-ink uppercase lg:mt-12">
-              Read our story <span aria-hidden="true">→</span>
+            <a
+              href="#product"
+              className="relative mt-10 inline-block text-[11px] tracking-[0.38em] text-ink uppercase lg:mt-12"
+            >
+              Get the journal <span aria-hidden="true">→</span>
               <span className="mt-2 block h-px w-full bg-gold" />
-            </p>
+            </a>
           </section>
         </section>
 
         <Circle />
       </main>
+      <MobileBuyBar label={addLabel} />
     </SiteChrome>
   );
 }
@@ -160,7 +165,11 @@ function Circle() {
 function HeroStill() {
   return (
     <picture>
-      <source srcSet="/images/hero-journal-v3.webp" type="image/webp" />
+      <source
+        srcSet="/images/hero-journal-v3-800.webp 800w, /images/hero-journal-v3.webp 1448w"
+        sizes="100vw"
+        type="image/webp"
+      />
       <img
         src="/images/hero-journal-v3.jpg"
         alt="Two floral Guided Healing Journals with pink and lilac silk bows, standing on a marble plinth against a burgundy backdrop. Introducing the Guided Healing Journal, a guided journal to break limiting beliefs."

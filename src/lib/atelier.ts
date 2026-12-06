@@ -1,4 +1,5 @@
 import { create } from "zustand";
+import { trackAddToCart } from "@/components/meta-pixel";
 
 const KEY = "rense-atelier";
 
@@ -35,10 +36,13 @@ export const useAtelier = create<AtelierState>((set, get) => ({
     const qty = get().qty + 1;
     set({ qty, bagOpen: true });
     write(qty, get().saved);
+    trackAddToCart(1);
   },
   setQty: (next) => {
+    const previous = get().qty;
     const qty = Math.max(0, next);
     set({ qty });
+    if (qty > previous) trackAddToCart(qty - previous);
     write(qty, get().saved);
   },
   toggleSaved: () => {

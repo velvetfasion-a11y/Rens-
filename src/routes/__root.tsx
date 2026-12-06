@@ -1,12 +1,16 @@
 import { createRootRoute, HeadContent, Outlet, Scripts } from "@tanstack/react-router";
 import { AuthProvider } from "@/lib/auth/provider";
+import { getMetaPixelId, metaPixelBootstrapScript, MetaPixelNoscript, MetaPixelRouteTracker } from "@/components/meta-pixel";
 import { PreviewHostBridge } from "@/components/preview-host-bridge";
 import appCss from "../styles.css?url";
 
 const APP_NAME = "RENSÉ";
 
 export const Route = createRootRoute({
-  head: () => ({
+  head: () => {
+    const pixelId = getMetaPixelId();
+    return {
+    scripts: pixelId ? [{ children: metaPixelBootstrapScript(pixelId) }] : [],
     meta: [
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
@@ -23,7 +27,6 @@ export const Route = createRootRoute({
       { rel: "stylesheet", href: appCss },
       { rel: "manifest", href: "/__grok/manifest.webmanifest" },
       { rel: "apple-touch-icon", href: "/__grok/icon-180.png" },
-      { rel: "preload", as: "image", href: "/images/cover.jpg" },
       {
         rel: "preconnect",
         href: "https://fonts.googleapis.com",
@@ -38,7 +41,8 @@ export const Route = createRootRoute({
         href: "https://fonts.googleapis.com/css2?family=Bodoni+Moda:opsz,wght@6..96,400;6..96,500&family=Cormorant+Garamond:ital,wght@0,400;0,500;1,400;1,500&display=swap",
       },
     ],
-  }),
+    };
+  },
   component: () => (
     <html lang="en" className="antialiased" suppressHydrationWarning>
       <head>
@@ -46,6 +50,8 @@ export const Route = createRootRoute({
       </head>
       <body>
         <PreviewHostBridge />
+        <MetaPixelNoscript />
+        <MetaPixelRouteTracker />
         <AuthProvider>
           <Outlet />
         </AuthProvider>

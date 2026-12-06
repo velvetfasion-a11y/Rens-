@@ -1,5 +1,6 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
+import { trackPurchase } from "@/components/meta-pixel";
 import { SiteFooter } from "@/components/site-footer";
 import { useAtelier } from "@/lib/atelier";
 import { fulfillCheckoutSession, type FulfillResult } from "@/lib/orders";
@@ -17,6 +18,18 @@ function sessionIdFromLocation(routerSearch: string) {
   return new URLSearchParams(window.location.search).get("session_id")?.trim() ?? "";
 }
 
+/** One Purchase per Stripe session in this browser. The session id is also the Meta eventID. */
+function reportPurchase(sessionId: string, qty: number, value: number) {
+  const key = `rense-purchase-${sessionId}`;
+  try {
+    if (sessionStorage.getItem(key)) return;
+    sessionStorage.setItem(key, "1");
+  } catch {
+    /* private mode: the eventID still prevents double counting */
+  }
+  trackPurchase(sessionId, qty, value);
+}
+
 function OrderCompletePage() {
   const routerSessionId = Route.useSearch().session_id;
   const setQty = useAtelier((state) => state.setQty);
@@ -31,7 +44,10 @@ function OrderCompletePage() {
     void fulfillCheckoutSession({ data: { sessionId: session_id } })
       .then((next) => {
         setResult(next);
-        if (next.status === "paid" || next.status === "already") setQty(0);
+        if (next.status === "paid" || next.status === "already") {
+          setQty(0);
+          reportPurchase(session_id, next.qty, next.value);
+        }
       })
       .catch((err: unknown) => {
         const message = err instanceof Error && err.message.trim() ? err.message.trim() : "Could not reach the server.";

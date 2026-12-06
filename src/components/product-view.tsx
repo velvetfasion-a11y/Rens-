@@ -3,24 +3,33 @@ import { ChevronLeft, ChevronRight, Star } from "lucide-react";
 import { useEffect, useRef, useState, type Dispatch, type SetStateAction } from "react";
 import { PayMarks, Steps } from "@/components/site-chrome";
 import { REVIEWS } from "@/data/reviews";
-import { JOURNAL } from "@/data/journal";
+import { JOURNAL, SHIPPING } from "@/data/journal";
+import { trackViewContent } from "@/components/meta-pixel";
 import { useAtelier } from "@/lib/atelier";
 
 const IMAGES = [
   {
-    src: "/images/journal-real.jpg",
+    src: "/images/journal-real.webp",
+    w: 640,
+    h: 980,
     alt: "The Guided Healing Journal, a pale cover with watercolor peonies and lilac.",
   },
   {
-    src: "/images/journal-welcome-2.jpg",
+    src: "/images/journal-welcome-2.webp",
+    w: 900,
+    h: 1200,
     alt: "The welcome page of the journal, open on marble.",
   },
   {
-    src: "/images/journal-pages-2.jpg",
+    src: "/images/journal-pages-2.webp",
+    w: 900,
+    h: 1200,
     alt: "A lined journal page titled New Event, with space to write what happened.",
   },
   {
-    src: "/images/cover.jpg",
+    src: "/images/cover.webp",
+    w: 1200,
+    h: 1600,
     alt: "Close view of the watercolor peony, ranunculus, and violet on the journal cover.",
   },
 ] as const;
@@ -28,15 +37,37 @@ const IMAGES = [
 export function ProductView({ bagLabel }: { bagLabel: string }) {
   const add = useAtelier((s) => s.add);
   const [review, setReview] = useState(0);
+  const section = useRef<HTMLElement>(null);
+
+  // One ViewContent per visit, when the product section is actually seen.
+  useEffect(() => {
+    const el = section.current;
+    if (!el || typeof IntersectionObserver === "undefined") return;
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (entries.some((entry) => entry.isIntersecting)) {
+          trackViewContent();
+          observer.disconnect();
+        }
+      },
+      { threshold: 0.15 },
+    );
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, []);
 
   return (
     <section
+      ref={section}
       id="product"
       className="scroll-mt-16 bg-white pb-10 lg:mx-auto lg:grid lg:max-w-6xl lg:grid-cols-2 lg:items-center lg:gap-x-16 lg:px-10"
     >
       <Gallery />
       <div className="mx-auto w-full max-w-md px-5 pt-8 text-center lg:mx-0 lg:max-w-none lg:px-0 lg:pt-0 lg:text-left">
         <p className="font-display text-3xl text-ink tabular-nums">{JOURNAL.price} kr</p>
+        <p className="mt-1 text-[13px] tracking-wide text-mute">
+          Shipping {SHIPPING.sweden} kr Sweden · {SHIPPING.international} kr Europe · free from {SHIPPING.freeFrom} journals
+        </p>
         <p className="mx-auto mt-3 max-w-xs font-serif text-lg leading-snug text-mute italic lg:mx-0 lg:max-w-sm">
           A guided journal, to break patterns, and live a better life.
         </p>
@@ -51,6 +82,7 @@ export function ProductView({ bagLabel }: { bagLabel: string }) {
         <div className="mt-4 flex justify-center lg:justify-start">
           <button
             type="button"
+            data-buy-button
             className="press h-12 min-w-52 rounded-full border border-gold px-8 text-[11px] tracking-label text-ink uppercase"
             onClick={add}
           >
@@ -59,7 +91,7 @@ export function ProductView({ bagLabel }: { bagLabel: string }) {
         </div>
         <p className="mt-4 text-[13px] tracking-wide text-mute">
           <Link to="/returns" className="underline decoration-gold/60 underline-offset-4">
-            30-day returns
+            14-day returns
           </Link>
           <span className="mx-2 text-gold" aria-hidden="true">
             ·
@@ -82,6 +114,7 @@ export function ProductView({ bagLabel }: { bagLabel: string }) {
           </ul>
           <button
             type="button"
+            data-buy-button
             className="press mt-8 h-12 min-w-52 rounded-full border border-gold px-8 text-[11px] tracking-label text-ink uppercase"
             onClick={add}
           >
@@ -89,7 +122,7 @@ export function ProductView({ bagLabel }: { bagLabel: string }) {
           </button>
           <p className="mt-4 text-[13px] tracking-wide text-mute">
             <Link to="/returns" className="underline decoration-gold/60 underline-offset-4">
-              30-day returns
+              14-day returns
             </Link>
             <span className="mx-2 text-gold" aria-hidden="true">
               ·
@@ -149,6 +182,10 @@ function Gallery() {
                 src={item.src}
                 alt={item.alt}
                 draggable={false}
+                width={item.w}
+                height={item.h}
+                loading="lazy"
+                decoding="async"
                 className="absolute inset-0 h-full w-full object-contain p-10 sm:p-16 lg:p-12"
               />
               {imageIndex === 0 && (
@@ -156,7 +193,11 @@ function Gallery() {
                   <div className="relative h-full aspect-[842/1289]">
                     <span className="absolute -top-6 -left-7 block size-28">
                       <img
-                        src="/images/limited-seal.png?v=5"
+                        src="/images/limited-seal.webp"
+                        width={400}
+                        height={410}
+                        loading="lazy"
+                        decoding="async"
                         alt="Limited edition"
                         className="h-auto w-full"
                         draggable={false}

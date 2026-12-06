@@ -2,6 +2,7 @@ import * as Dialog from "@radix-ui/react-dialog";
 import { Minus, Plus, X } from "lucide-react";
 import { Link } from "@tanstack/react-router";
 import { formatPrice, JOURNAL } from "@/data/journal";
+import { trackInitiateCheckout } from "@/components/meta-pixel";
 import { useAtelier } from "@/lib/atelier";
 
 const JOURNAL_IMAGE = "/images/journal-real.jpg";
@@ -87,6 +88,7 @@ export function BagDialog() {
                 }
                 setOpen(false);
                 setPayOpen(true);
+                trackInitiateCheckout(qty, JOURNAL.price * qty);
               }}
             >
               {qty === 0 ? "Return" : "Continue to payment"}
