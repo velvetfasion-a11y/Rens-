@@ -119,55 +119,112 @@ function requestOrigin() {
   return new URL(request.url).origin;
 }
 
+function checkoutBase(order: OrderInput) {
+  const delivery = shippingCost(order.qty, order.country) ?? 0;
+  const lineItems: { price_data: { currency: string; product_data: { name: string }; unit_amount: number }; quantity: number }[] = [
+    {
+      price_data: {
+        currency: "sek",
+        product_data: { name: JOURNAL.name },
+        unit_amount: JOURNAL.price * 100,
+      },
+      quantity: order.qty,
+    },
+  ];
+  if (delivery > 0) {
+    lineItems.push({
+      price_data: {
+        currency: "sek",
+        product_data: { name: "Delivery" },
+        unit_amount: delivery * 100,
+      },
+      quantity: 1,
+    });
+  }
+  return {
+    mode: "payment" as const,
+    currency: "sek",
+    customer_email: order.email,
+    line_items: lineItems,
+    metadata: {
+      name: order.name,
+      email: order.email,
+      address: order.address,
+      postcode: order.postal,
+      city: order.city,
+      country: order.country,
+      quantity: String(order.qty),
+      method: order.method,
+      ...(order.phone ? { phone: order.phone } : {}),
+    },
+  };
+}
+
+/** Hosted Stripe Checkout (redirect). Kept as the fallback when the on-site form can't load. */
 export const createStripeCheckout = createServerFn({ method: "POST" })
   .inputValidator(readOrder)
   .handler(async ({ data: order }) => {
     const stripe = stripeClient();
     const origin = requestOrigin();
-    const goods = JOURNAL.price * order.qty;
-    const delivery = shippingCost(order.qty, order.country) ?? 0;
-    const lineItems: { price_data: { currency: string; product_data: { name: string }; unit_amount: number }; quantity: number }[] = [
-      {
-        price_data: {
-          currency: "sek",
-          product_data: { name: JOURNAL.name },
-          unit_amount: JOURNAL.price * 100,
-        },
-        quantity: order.qty,
-      },
-    ];
-    if (delivery > 0) {
-      lineItems.push({
-        price_data: {
-          currency: "sek",
-          product_data: { name: "Delivery" },
-          unit_amount: delivery * 100,
-        },
-        quantity: 1,
-      });
-    }
     const session = await stripe.checkout.sessions.create({
-      mode: "payment",
-      currency: "sek",
-      customer_email: order.email,
-      line_items: lineItems,
+      ...checkoutBase(order),
       success_url: `${origin}/order/complete?session_id={CHECKOUT_SESSION_ID}`,
       cancel_url: `${origin}/`,
-      metadata: {
-        name: order.name,
-        email: order.email,
-        address: order.address,
-        postcode: order.postal,
-        city: order.city,
-        country: order.country,
-        quantity: String(order.qty),
-        method: order.method,
-        ...(order.phone ? { phone: order.phone } : {}),
-      },
     });
     if (!session.url) throw new Error("The checkout could not be started. Try again.");
     return { url: session.url };
   });
+
+/** Domains where the on-site (embedded) Stripe form runs. Apple Pay needs them registered. */
+const PAYMENT_DOMAINS = ["rense.se", "www.rense.se"];
+let domainsReady: Promise<void> | null = null;
+
+/** Register rense.se and www.rense.se as payment method domains once per server instance. Idempotent. */
+function ensurePaymentDomains(stripe: ReturnType<typeof stripeClient>) {
+  domainsReady ??= (async () => {
+    const existing = await stripe.paymentMethodDomains.list({ limit: 100 });
+    const known = new Set(existing.data.map((d) => d.domain_name));
+    for (const domain of PAYMENT_DOMAINS) {
+      if (!known.has(domain)) await stripe.paymentMethodDomains.create({ domain_name: domain });
+    }
+  })().catch((err: unknown) => {
+    console.error("[ensurePaymentDomains]", err);
+    domainsReady = null;
+  });
+  return domainsReady;
+}
+
+/** Same session as the hosted checkout, rendered on rense.se with Stripe's embedded form. */
+export const createEmbeddedCheckout = createServerFn({ method: "POST" })
+  .inputValidator(readOrder)
+  .handler(async ({ data: order }) => {
+    const stripe = stripeClient();
+    const origin = requestOrigin();
+    await Promise.race([ensurePaymentDomains(stripe), new Promise((r) => setTimeout(r, 2500))]);
+    const session = await stripe.checkout.sessions.create({
+      ...checkoutBase(order),
+      ui_mode: "embedded_page",
+      return_url: `${origin}/order/complete?session_id={CHECKOUT_SESSION_ID}`,
+      branding_settings: {
+        background_color: "#ffffff",
+        button_color: "#5a2c33",
+        border_style: "rectangular",
+        font_family: "raleway",
+      },
+    });
+    if (!session.client_secret) throw new Error("The checkout could not be started. Try again.");
+    return { clientSecret: session.client_secret };
+  });
+
+/** Read-only: which shop domains are registered for wallets (no secrets). */
+export const paymentDomainStatus = createServerFn({ method: "GET" }).handler(async () => {
+  const stripe = stripeClient();
+  await ensurePaymentDomains(stripe);
+  const list = await stripe.paymentMethodDomains.list({ limit: 100 });
+  return list.data
+    .filter((d) => PAYMENT_DOMAINS.includes(d.domain_name))
+    .map((d) => ({ domain: d.domain_name, enabled: d.enabled, applePay: d.apple_pay?.status ?? "unknown" }));
+});
 
 export type FulfillResult =
   | { status: "missing" }
@@ -244,6 +301,26 @@ function readOrderFromSessionMeta(meta: Record<string, string | undefined>): Ord
   }
 }
 
+/** What the customer actually paid with in Stripe's form (Card, Apple Pay or Klarna), for the order email. */
+async function paidMethod(
+  stripe: ReturnType<typeof stripeClient>,
+  paymentIntent: unknown,
+): Promise<OrderInput["method"] | null> {
+  try {
+    const id = typeof paymentIntent === "string" ? paymentIntent : (paymentIntent as { id?: string } | null)?.id;
+    if (!id) return null;
+    const intent = await stripe.paymentIntents.retrieve(id, { expand: ["payment_method"] });
+    const pm = intent.payment_method;
+    if (!pm || typeof pm === "string") return null;
+    if (pm.type === "klarna") return "klarna";
+    if (pm.type === "card") return pm.card?.wallet?.type === "apple_pay" ? "apple" : "card";
+    if (pm.type === "link") return "card";
+    return null;
+  } catch {
+    return null;
+  }
+}
+
 export const fulfillCheckoutSession = createServerFn({ method: "POST" })
   .inputValidator((input: unknown) => {
     const sessionId =
@@ -267,7 +344,7 @@ export const fulfillCheckoutSession = createServerFn({ method: "POST" })
       if ("error" in parsed) {
         return { status: "failed", message: parsed.error };
       }
-      const order = parsed;
+      const order = { ...parsed, method: (await paidMethod(stripe, session.payment_intent)) ?? parsed.method };
       const goods = JOURNAL.price * order.qty;
       const delivery = shippingCost(order.qty, order.country) ?? 0;
       const total = goods + delivery;

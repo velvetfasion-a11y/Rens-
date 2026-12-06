@@ -1,31 +1,22 @@
-import { useState, type ReactNode } from "react";
+import { useState } from "react";
 import * as Dialog from "@radix-ui/react-dialog";
-import { X } from "lucide-react";
-import { formatPrice, JOURNAL, shippingCost, shippingDays, type ShipRegion } from "@/data/journal";
+import { ChevronLeft, X } from "lucide-react";
+import { EmbeddedPay } from "@/components/embedded-pay";
+import {
+  formatPrice,
+  JOURNAL,
+  shippingCost,
+  shippingDays,
+  type ShipRegion,
+} from "@/data/journal";
 import { useAtelier } from "@/lib/atelier";
-import { createStripeCheckout, methods, type OrderInput } from "@/lib/orders";
-
-type Method = OrderInput["method"];
-
-function MastercardMark() {
-  return (
-    <svg viewBox="0 0 38 24" className="h-6 w-9" aria-hidden>
-      <circle cx="14" cy="12" r="8" fill="#EB001B" />
-      <circle cx="24" cy="12" r="8" fill="#F79E1B" />
-      <path d="M19 6.2a8 8 0 0 1 0 11.6 8 8 0 0 1 0-11.6z" fill="#FF5F00" />
-    </svg>
-  );
-}
-
-function KlarnaMark() {
-  return <span className="text-base font-bold tracking-tight text-black">Klarna</span>;
-}
+import { type OrderInput } from "@/lib/orders";
 
 export function PayDialog() {
   const open = useAtelier((state) => state.payOpen);
   const setOpen = useAtelier((state) => state.setPayOpen);
   const qty = useAtelier((state) => state.qty);
-  const [method, setMethod] = useState<Method>("card");
+  const [order, setOrder] = useState<OrderInput | null>(null);
   const [error, setError] = useState("");
   const [email, setEmail] = useState("");
   const [fullName, setFullName] = useState("");
@@ -35,10 +26,11 @@ export function PayDialog() {
   const [city, setCity] = useState("");
   const [country, setCountry] = useState<ShipRegion>("");
   const [agreed, setAgreed] = useState(false);
-  const [sending, setSending] = useState(false);
 
   const goods = JOURNAL.price * qty;
-  const addressReady = Boolean(address.trim() && postal.trim() && city.trim() && country);
+  const addressReady = Boolean(
+    address.trim() && postal.trim() && city.trim() && country,
+  );
   const delivery = addressReady ? shippingCost(qty, country) : null;
   const due = goods + (delivery ?? 0);
   const days = addressReady ? shippingDays(country) : null;
@@ -48,6 +40,7 @@ export function PayDialog() {
     if (!next) {
       setError("");
       setAgreed(false);
+      setOrder(null);
     }
   }
 
@@ -56,7 +49,13 @@ export function PayDialog() {
       setError("Enter an email address.");
       return;
     }
-    if (!fullName.trim() || !address.trim() || !postal.trim() || !city.trim() || !country) {
+    if (
+      !fullName.trim() ||
+      !address.trim() ||
+      !postal.trim() ||
+      !city.trim() ||
+      !country
+    ) {
       setError("Enter the name and the address for delivery.");
       return;
     }
@@ -64,28 +63,19 @@ export function PayDialog() {
       setError("Agree to the copyright terms to purchase.");
       return;
     }
-    setSending(true);
     setError("");
-    void createStripeCheckout({
-      data: {
-        name: fullName,
-        email,
-        address,
-        postal,
-        city,
-        country,
-        qty,
-        method,
-        phone,
-      },
-    })
-      .then(({ url }) => {
-        window.location.href = url;
-      })
-      .catch((err: unknown) => {
-        setError(err instanceof Error ? err.message : "The checkout could not be started. Try again.");
-        setSending(false);
-      });
+    // The method is chosen in Stripe's form; the order email reads the real one after payment.
+    setOrder({
+      name: fullName,
+      email,
+      address,
+      postal,
+      city,
+      country,
+      qty,
+      method: "card",
+      phone,
+    });
   }
 
   return (
@@ -94,7 +84,9 @@ export function PayDialog() {
         <Dialog.Overlay className="veil fixed inset-0 z-50 bg-ink/50" />
         <Dialog.Content className="pay-sheet bag fixed inset-y-0 right-0 z-50 flex w-full max-w-md flex-col bg-white outline-none">
           <div className="flex items-center justify-between px-8 pt-6 pb-4">
-            <Dialog.Title className="text-[2rem] leading-none font-light text-ink">Payment</Dialog.Title>
+            <Dialog.Title className="text-[2rem] leading-none font-light text-ink">
+              Payment
+            </Dialog.Title>
             <Dialog.Close
               className="press grid size-11 place-items-center text-ink"
               aria-label="Close payment"
@@ -103,150 +95,209 @@ export function PayDialog() {
             </Dialog.Close>
           </div>
           <Dialog.Description className="sr-only">
-            Pay for the Guided Healing Journal with Stripe Checkout. Card details are entered on Stripe, not on this site.
+            Pay for the Guided Healing Journal. Card details are entered in
+            Stripe's secure form, not stored on this site.
           </Dialog.Description>
 
           <div className="min-h-0 flex-1 overflow-y-auto px-8 py-2">
-            <div className="flex gap-5 border-t border-ink/[0.08] pt-8 pb-8">
-              <div className="grid h-36 w-28 shrink-0 place-items-center bg-cream">
-                <img
-                  src="/images/journal-real.webp"
-                  alt=""
-                  width={640}
-                  height={980}
-                  className="h-full w-full object-contain p-3"
-                />
-              </div>
-              <div className="min-w-0 flex-1 self-center">
-                <p className="text-2xl leading-tight font-light text-ink">{JOURNAL.name}</p>
-                <p className="mt-1.5 font-serif text-base text-mute italic">A private transformation</p>
-                <p className="mt-4 text-base font-normal text-ink tabular-nums">{formatPrice(goods)}</p>
-                <p className="mt-1 text-[13px] text-mute tabular-nums">Qty {qty}</p>
-              </div>
-            </div>
-
-            <p className="text-[10px] tracking-[0.28em] text-mute uppercase">Preferred payment</p>
-            <p className="mt-2 text-[13px] text-mute">Card, Klarna or Link, completed securely on Stripe.</p>
-            <div className="mt-3 grid grid-cols-2 gap-2">
-              <MethodTile method="card" current={method} onSelect={setMethod} label="Card">
-                <span className="inline-flex items-center gap-2">
-                  <MastercardMark />
-                  <span className="text-[13px] font-normal text-ink">Card</span>
-                </span>
-              </MethodTile>
-              <MethodTile method="klarna" current={method} onSelect={setMethod} label="Klarna" className="bg-[#FFB3C7]">
-                <KlarnaMark />
-              </MethodTile>
-            </div>
-
-            <p className="mt-8 text-[10px] tracking-[0.28em] text-mute uppercase">Delivery</p>
-            <div className="mt-3">
-              <Field label="Email" value={email} onChange={setEmail} autoComplete="email" type="email" />
-              <Field label="Full name" value={fullName} onChange={setFullName} autoComplete="name" />
-              <Field label="Phone (optional)" value={phone} onChange={setPhone} autoComplete="tel" type="tel" />
-              <Field label="Address" value={address} onChange={setAddress} autoComplete="street-address" />
-              <div className="grid grid-cols-2 gap-3">
-                <Field label="Postcode" value={postal} onChange={setPostal} autoComplete="postal-code" />
-                <Field label="City" value={city} onChange={setCity} autoComplete="address-level2" />
-              </div>
-              <label className="mt-4 block">
-                <span className="text-[11px] tracking-wide text-mute">Country</span>
-                <select
-                  value={country}
-                  autoComplete="country-name"
-                  onChange={(event) => setCountry(event.target.value as ShipRegion)}
-                  className="pay-field mt-1"
+            {order ? (
+              <>
+                <div className="flex items-center justify-between gap-4 border-t border-ink/[0.08] pt-5 pb-5">
+                  <div className="min-w-0">
+                    <p className="text-lg leading-tight font-light text-ink">
+                      {JOURNAL.name}{" "}
+                      <span className="text-mute tabular-nums">× {qty}</span>
+                    </p>
+                    <p className="mt-1 truncate text-[13px] text-mute">
+                      {order.name}, {order.address}, {order.postal} {order.city}
+                    </p>
+                  </div>
+                  <p className="shrink-0 text-base font-normal text-ink tabular-nums">
+                    {formatPrice(due)}
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setOrder(null)}
+                  className="mb-4 inline-flex items-center gap-1 text-[12px] tracking-wide text-mute underline decoration-ink/20 underline-offset-4"
                 >
-                  <option value="">Select</option>
-                  <option value="sweden">Sweden</option>
-                  <option value="europe">Europe</option>
-                  <option value="world">Outside Europe</option>
-                </select>
-              </label>
-              {addressReady && delivery !== null ? (
-                <div className="mt-6 bg-cream px-5 py-4 text-[15px] text-ink">
-                  <div className="flex justify-between gap-4">
-                    <span>Journal</span>
-                    <span className="tabular-nums">{formatPrice(goods)}</span>
+                  <ChevronLeft
+                    className="size-3.5"
+                    strokeWidth={1.25}
+                    aria-hidden="true"
+                  />
+                  Edit delivery
+                </button>
+                <EmbeddedPay order={order} />
+              </>
+            ) : (
+              <>
+                <div className="flex gap-5 border-t border-ink/[0.08] pt-8 pb-8">
+                  <div className="grid h-36 w-28 shrink-0 place-items-center bg-cream">
+                    <img
+                      src="/images/journal-real.webp"
+                      alt=""
+                      width={640}
+                      height={980}
+                      className="h-full w-full object-contain p-3"
+                    />
                   </div>
-                  <div className="mt-2 flex justify-between gap-4">
-                    <span>Delivery</span>
-                    <span className="tabular-nums">{delivery === 0 ? "Free" : formatPrice(delivery)}</span>
-                  </div>
-                  {days ? <p className="mt-2 text-[13px] text-mute">{days}</p> : null}
-                  <div className="mt-3 flex justify-between gap-4 border-t border-ink/10 pt-3 text-base font-normal">
-                    <span>Total</span>
-                    <span className="tabular-nums">{formatPrice(due)}</span>
+                  <div className="min-w-0 flex-1 self-center">
+                    <p className="text-2xl leading-tight font-light text-ink">
+                      {JOURNAL.name}
+                    </p>
+                    <p className="mt-1.5 font-serif text-base text-mute italic">
+                      A private transformation
+                    </p>
+                    <p className="mt-4 text-base font-normal text-ink tabular-nums">
+                      {formatPrice(goods)}
+                    </p>
+                    <p className="mt-1 text-[13px] text-mute tabular-nums">
+                      Qty {qty}
+                    </p>
                   </div>
                 </div>
-              ) : null}
-            </div>
-            {error ? <p className="mt-3 text-sm text-red-700">{error}</p> : null}
+
+                <p className="text-[10px] tracking-[0.28em] text-mute uppercase">
+                  Delivery
+                </p>
+                <div className="mt-3">
+                  <Field
+                    label="Email"
+                    value={email}
+                    onChange={setEmail}
+                    autoComplete="email"
+                    type="email"
+                  />
+                  <Field
+                    label="Full name"
+                    value={fullName}
+                    onChange={setFullName}
+                    autoComplete="name"
+                  />
+                  <Field
+                    label="Phone (optional)"
+                    value={phone}
+                    onChange={setPhone}
+                    autoComplete="tel"
+                    type="tel"
+                  />
+                  <Field
+                    label="Address"
+                    value={address}
+                    onChange={setAddress}
+                    autoComplete="street-address"
+                  />
+                  <div className="grid grid-cols-2 gap-3">
+                    <Field
+                      label="Postcode"
+                      value={postal}
+                      onChange={setPostal}
+                      autoComplete="postal-code"
+                    />
+                    <Field
+                      label="City"
+                      value={city}
+                      onChange={setCity}
+                      autoComplete="address-level2"
+                    />
+                  </div>
+                  <label className="mt-4 block">
+                    <span className="text-[11px] tracking-wide text-mute">
+                      Country
+                    </span>
+                    <select
+                      value={country}
+                      autoComplete="country-name"
+                      onChange={(event) =>
+                        setCountry(event.target.value as ShipRegion)
+                      }
+                      className="pay-field mt-1"
+                    >
+                      <option value="">Select</option>
+                      <option value="sweden">Sweden</option>
+                      <option value="europe">Europe</option>
+                      <option value="world">Outside Europe</option>
+                    </select>
+                  </label>
+                  {addressReady && delivery !== null ? (
+                    <div className="mt-6 bg-cream px-5 py-4 text-[15px] text-ink">
+                      <div className="flex justify-between gap-4">
+                        <span>Journal</span>
+                        <span className="tabular-nums">
+                          {formatPrice(goods)}
+                        </span>
+                      </div>
+                      <div className="mt-2 flex justify-between gap-4">
+                        <span>Delivery</span>
+                        <span className="tabular-nums">
+                          {delivery === 0 ? "Free" : formatPrice(delivery)}
+                        </span>
+                      </div>
+                      {days ? (
+                        <p className="mt-2 text-[13px] text-mute">{days}</p>
+                      ) : null}
+                      <div className="mt-3 flex justify-between gap-4 border-t border-ink/10 pt-3 text-base font-normal">
+                        <span>Total</span>
+                        <span className="tabular-nums">{formatPrice(due)}</span>
+                      </div>
+                    </div>
+                  ) : null}
+                </div>
+                {error ? (
+                  <p className="mt-3 text-sm text-red-700">{error}</p>
+                ) : null}
+              </>
+            )}
           </div>
 
-          <div className="border-t border-ink/[0.08] px-8 pt-5 pb-8">
-            <label className="mb-5 flex items-start gap-3 text-[13px] leading-relaxed text-ink">
-              <input
-                type="checkbox"
-                checked={agreed}
-                onChange={(event) => setAgreed(event.target.checked)}
-                className="mt-0.5 size-4 accent-[#5a2c33]"
-              />
-              <span>
-                I agree to the{" "}
-                <a href="/copyright" target="_blank" rel="noreferrer" className="underline decoration-ink/20 underline-offset-4">
-                  copyright terms
-                </a>{" "}
-                and the{" "}
-                <a href="/privacy" target="_blank" rel="noreferrer" className="underline decoration-ink/20 underline-offset-4">
-                  privacy notice
-                </a>
-                .
-              </span>
-            </label>
-            <button
-              type="button"
-              onClick={pay}
-              disabled={sending}
-              className="btn-primary btn-primary-long press w-full disabled:opacity-50"
-            >
-              {sending ? "Opening checkout…" : `Continue to checkout · ${formatPrice(addressReady ? due : goods)}`}
-            </button>
-            <p className="mt-4 text-center text-[13px] text-mute">
-              Preferred: {methods[method]}. Payment is handled by Stripe.
-            </p>
-          </div>
+          {order ? null : (
+            <div className="border-t border-ink/[0.08] px-8 pt-5 pb-8">
+              <label className="mb-5 flex items-start gap-3 text-[13px] leading-relaxed text-ink">
+                <input
+                  type="checkbox"
+                  checked={agreed}
+                  onChange={(event) => setAgreed(event.target.checked)}
+                  className="mt-0.5 size-4 accent-[#5a2c33]"
+                />
+                <span>
+                  I agree to the{" "}
+                  <a
+                    href="/copyright"
+                    target="_blank"
+                    rel="noreferrer"
+                    className="underline decoration-ink/20 underline-offset-4"
+                  >
+                    copyright terms
+                  </a>{" "}
+                  and the{" "}
+                  <a
+                    href="/privacy"
+                    target="_blank"
+                    rel="noreferrer"
+                    className="underline decoration-ink/20 underline-offset-4"
+                  >
+                    privacy notice
+                  </a>
+                  .
+                </span>
+              </label>
+              <button
+                type="button"
+                onClick={pay}
+                className="btn-primary btn-primary-long press w-full disabled:opacity-50"
+              >
+                {`Continue to payment · ${formatPrice(addressReady ? due : goods)}`}
+              </button>
+              <p className="mt-4 text-center text-[13px] text-mute">
+                Card, Apple Pay, Klarna or Link. Payment is handled securely by
+                Stripe.
+              </p>
+            </div>
+          )}
         </Dialog.Content>
       </Dialog.Portal>
     </Dialog.Root>
-  );
-}
-
-function MethodTile({
-  method,
-  current,
-  onSelect,
-  label,
-  children,
-  className = "",
-}: {
-  method: Method;
-  current: Method;
-  onSelect: (method: Method) => void;
-  label: string;
-  children: ReactNode;
-  className?: string;
-}) {
-  return (
-    <button
-      type="button"
-      aria-pressed={current === method}
-      aria-label={label}
-      onClick={() => onSelect(method)}
-      className={`pay-tile press ${method === "apple" ? "pay-tile--apple" : ""} ${className}`}
-    >
-      {children}
-    </button>
   );
 }
 
