@@ -155,7 +155,9 @@ export async function searchAddresses(rawQuery: string, country: string): Promis
     .filter((word) => word.length >= 3 && !/\d/.test(word));
   const placeScore = (s: AddressSuggestion) => {
     const area = fold(`${s.city} ${s.state}`).split(/[\s,]+/);
-    return words.filter((word) => area.some((part) => part.startsWith(word))).length;
+    const street = fold(s.line).split(/[\s,]+/);
+    // Words that are part of the street name say nothing about the city.
+    return words.filter((word) => !street.includes(word) && area.some((part) => part.startsWith(word))).length;
   };
   const rank = (s: AddressSuggestion) => (code && s.countryCode === code ? 0 : 2) + (s.complete ? 0 : 1);
   const value = all
