@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState, type FormEvent } from "react";
+import { EndStateHero } from "@/components/end-state-hero";
 import { LifestylePhotos } from "@/components/lifestyle-photos";
 import { MobileBuyBar } from "@/components/mobile-buy-bar";
 import { ProductView } from "@/components/product-view";
@@ -23,13 +24,7 @@ export function HomePage() {
   return (
     <SiteChrome>
       <main>
-        <section id="top" className="relative mt-16 bg-[#5a2c33]">
-          <HeroStill />
-          <h1 className="sr-only">The life you desire.</h1>
-          <a href="#product" className="link-quiet mx-auto flex w-fit items-center px-6 pt-5 pb-7 text-ivory decoration-ivory/60">
-            Get the journal
-          </a>
-        </section>
+        <EndStateHero />
 
         <ProductView bagLabel={addLabel} />
 
@@ -124,25 +119,5 @@ function Circle() {
         ))}
       </form>
     </section>
-  );
-}
-
-function HeroStill() {
-  return (
-    <picture>
-      <source
-        srcSet="/images/hero-journal-v3-800.webp 800w, /images/hero-journal-v3.webp 1448w"
-        sizes="100vw"
-        type="image/webp"
-      />
-      <img
-        src="/images/hero-journal-v3.jpg"
-        alt="Two floral Guided Healing Journals with pink and lilac silk bows, standing on a marble plinth against a burgundy backdrop. Introducing the Guided Healing Journal, a guided journal to break limiting beliefs."
-        width={1448}
-        height={1086}
-        fetchPriority="high"
-        className="block h-auto w-full"
-      />
-    </picture>
   );
 }

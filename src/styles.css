@@ -397,3 +397,119 @@
   border-color: #fff;
   box-shadow: inset 0 0 0 1px #fff;
 }
+
+/* End-state hero: the "after", full bleed. */
+.end-hero {
+  min-height: calc(100svh - 4rem);
+  background: #24141a;
+}
+/* Phones: the portrait sits at the top at its natural ratio; copy sits below her face, over the dark fade. */
+.end-hero-img {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: auto;
+  animation: hero-settle 2.4s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+  transform-origin: 50% 30%;
+}
+.end-hero-veil {
+  background: linear-gradient(to top, #24141a 0%, #24141a 30%, rgba(36, 20, 26, 0.75) 48%, rgba(36, 20, 26, 0) 70%);
+}
+/* Larger screens: the photo fills the right two thirds, melting into wine on the left. */
+@media (min-width: 768px) {
+  .end-hero {
+    min-height: min(calc(100svh - 4rem), 880px);
+  }
+  .end-hero-img {
+    left: auto;
+    right: 0;
+    width: 66%;
+    height: 100%;
+    object-fit: cover;
+    object-position: 58% 35%;
+  }
+  .end-hero-veil {
+    background:
+      linear-gradient(to right, #24141a 0%, #24141a 34%, rgba(36, 20, 26, 0.7) 44%, rgba(36, 20, 26, 0.1) 62%, transparent 78%),
+      linear-gradient(to top, rgba(36, 20, 26, 0.45), transparent 35%);
+  }
+}
+.end-hero-copy > * {
+  animation: stage-in 0.9s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+.end-hero-copy > *:nth-child(2) { animation-delay: 0.12s; }
+.end-hero-copy > *:nth-child(3) { animation-delay: 0.24s; }
+.end-hero-copy > *:nth-child(4) { animation-delay: 0.36s; }
+
+@keyframes hero-settle {
+  from { transform: scale(1.06); }
+  to { transform: none; }
+}
+
+.btn-ivory {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.6rem;
+  height: 3.5rem;
+  padding-inline: 2rem;
+  background: var(--color-ivory);
+  color: var(--color-wine);
+  font-family: var(--font-sans);
+  font-size: 12px;
+  font-weight: 400;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  border-radius: 2px;
+  transition: background-color 200ms ease, scale 150ms ease-out;
+}
+.btn-ivory:hover {
+  background: #fff;
+}
+
+/* "Imagine" feeling cards: horizontal snap on phones, a row of four on desktop. */
+.feel-row {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: 78%;
+  gap: 14px;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  padding-inline: 1.75rem;
+  scroll-padding-inline: 1.75rem;
+  scrollbar-width: none;
+  list-style: none;
+}
+.feel-row::-webkit-scrollbar { display: none; }
+@media (min-width: 640px) {
+  .feel-row { grid-auto-columns: 46%; }
+}
+@media (min-width: 1024px) {
+  .feel-row {
+    grid-auto-flow: row;
+    grid-template-columns: repeat(4, 1fr);
+    overflow: visible;
+    gap: 20px;
+  }
+}
+.feel-card {
+  position: relative;
+  aspect-ratio: 3 / 4.3;
+  overflow: hidden;
+  scroll-snap-align: start;
+  background: var(--color-wine);
+  border-radius: 2px;
+}
+.feel-veil {
+  background:
+    linear-gradient(to top, rgba(31, 26, 23, 0.86) 0%, rgba(31, 26, 23, 0.3) 45%, transparent 70%),
+    linear-gradient(to bottom, rgba(31, 26, 23, 0.45) 0%, transparent 22%);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .end-hero-img,
+  .end-hero-copy > * {
+    animation: none !important;
+  }
+}
