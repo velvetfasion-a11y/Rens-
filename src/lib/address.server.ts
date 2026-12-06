@@ -149,12 +149,12 @@ export async function searchAddresses(rawQuery: string, country: string): Promis
     seen.add(item.id);
     all.push(item);
   }
-  // Selected country first, then results whose city or state was typed, then a house number over a bare street.
+  // Selected country first, then results whose city was typed, then a house number over a bare street.
   const words = fold(query)
     .split(/[\s,]+/)
     .filter((word) => word.length >= 3 && !/\d/.test(word));
   const placeScore = (s: AddressSuggestion) => {
-    const area = fold(`${s.city} ${s.state}`).split(/[\s,]+/);
+    const area = fold(s.city).split(/[\s,]+/);
     const street = fold(s.line).split(/[\s,]+/);
     // Words that are part of the street name say nothing about the city.
     return words.filter((word) => !street.includes(word) && area.some((part) => part.startsWith(word))).length;
