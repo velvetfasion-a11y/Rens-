@@ -37,13 +37,17 @@ export function BagDialog() {
             ) : (
               <>
               <div className="flex gap-5 border-t border-ink/[0.08] pt-8">
-                <div className="h-36 shrink-0 overflow-hidden rounded-[6px] shadow-[0_8px_18px_-10px_rgba(31,26,23,0.4)] aspect-[640/980]">
+                <div className="relative h-36 shrink-0 overflow-hidden rounded-[1px] shadow-[1px_2px_8px_-2px_rgba(31,26,23,0.3),1px_1px_2px_rgba(31,26,23,0.12)] aspect-[640/980]">
                   <img
                     src={JOURNAL_IMAGE}
                     alt=""
                     width={640}
                     height={980}
                     className="h-full w-full object-cover"
+                  />
+                  <span
+                    aria-hidden="true"
+                    className="pointer-events-none absolute inset-y-0 left-0 w-[5px] bg-gradient-to-r from-ink/25 to-transparent"
                   />
                 </div>
                 <div className="min-w-0 flex-1 self-center">
