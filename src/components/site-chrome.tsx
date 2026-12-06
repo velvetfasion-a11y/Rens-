@@ -84,21 +84,15 @@ function SiteFooter() {
   );
 }
 
-/** Quiet, monochrome payment marks: present for trust, never louder than the product. */
 export function PayMarks({ className = "" }: { className?: string }) {
   return (
     <div className={`flex flex-col items-center gap-2.5 ${className}`}>
       <p className="text-[10px] tracking-[0.28em] text-mute uppercase">Secure payment</p>
-      <div
-        role="img"
-        className="flex items-center justify-center gap-2 text-[10px] font-medium tracking-[0.12em] text-mute"
-        aria-label="Visa, Mastercard, American Express and Klarna"
-      >
-        {["VISA", "MASTERCARD", "AMEX", "KLARNA"].map((mark) => (
-          <span key={mark} className="rounded-[3px] border border-ink/10 px-2 py-1" aria-hidden="true">
-            {mark}
-          </span>
-        ))}
+      <div className="flex items-center justify-center gap-1.5" aria-label="Visa, Mastercard, American Express and Klarna">
+        <Visa />
+        <Mastercard />
+        <Amex />
+        <Klarna />
       </div>
     </div>
   );
@@ -131,6 +125,42 @@ export function Steps() {
         ))}
       </ol>
     </section>
+  );
+}
+
+function Klarna() {
+  return (
+    <span className="inline-flex h-[22px] items-center rounded-[4px] bg-[#FFB3C7] px-1.5 text-[11px] font-bold tracking-tight text-black">
+      Klarna
+    </span>
+  );
+}
+
+function Visa() {
+  return (
+    <span className="inline-flex h-[22px] w-9 items-center justify-center rounded-[4px] bg-[#1a1f71] text-[11px] font-bold tracking-tight text-white italic">
+      VISA
+    </span>
+  );
+}
+
+function Mastercard() {
+  return (
+    <span className="inline-flex h-[22px] w-9 items-center justify-center rounded-[4px] bg-white ring-1 ring-ink/15">
+      <svg viewBox="0 0 36 22" className="h-4 w-7" aria-hidden="true">
+        <circle cx="14" cy="11" r="7" fill="#eb001b" />
+        <circle cx="22" cy="11" r="7" fill="#f79e1b" />
+        <path d="M18 5.8a7 7 0 0 1 0 10.4 7 7 0 0 1 0-10.4z" fill="#ff5f00" />
+      </svg>
+    </span>
+  );
+}
+
+function Amex() {
+  return (
+    <span className="inline-flex h-[22px] items-center rounded-[4px] bg-[#2e77bc] px-1.5 text-[9px] font-bold tracking-tight text-white">
+      AMEX
+    </span>
   );
 }
 
