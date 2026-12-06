@@ -23,9 +23,9 @@ const LIVES = [
   {
     title: "Elevate your life",
     line: "Own your worth, raise your standards and pursue greater success.",
-    src: "/images/life-elevate-800.webp",
-    srcSet: "/images/life-elevate-400.webp 400w, /images/life-elevate-800.webp 800w",
-    alt: "A woman in a cream suit standing on a grand marble staircase.",
+    src: "/images/life-elevate-v2-800.webp",
+    srcSet: "/images/life-elevate-v2-400.webp 400w, /images/life-elevate-v2-800.webp 800w",
+    alt: "A woman in a cream suit holding a brown bag, standing on a curved marble staircase.",
   },
 ] as const;
 
