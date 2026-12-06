@@ -123,6 +123,9 @@ export async function getStats(range: StatsRange): Promise<StatsResult> {
     return empty;
   }
 
+  // Test events (marked with ?stats_test=1) are only kept for a day.
+  await sql.query("delete from stats_events where is_test and ts < now() - interval '1 day'").catch(() => undefined);
+
   const first = (await rows(sql, "select min(ts)::text as first from stats_events where not is_test"))[0];
   const trackingSince = first?.first ? String(first.first) : null;
 
