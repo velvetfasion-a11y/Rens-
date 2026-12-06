@@ -1,4 +1,6 @@
 import { useEffect, useRef, useState, type FormEvent } from "react";
+import { HoldingYouBack } from "@/components/holding-you-back";
+import { ImagineALife } from "@/components/imagine-a-life";
 import { LifestylePhotos } from "@/components/lifestyle-photos";
 import { MobileBuyBar } from "@/components/mobile-buy-bar";
 import { ProductView } from "@/components/product-view";
@@ -34,6 +36,10 @@ export function HomePage() {
         <ProductView bagLabel={addLabel} />
 
         <LifestylePhotos />
+
+        <HoldingYouBack />
+
+        <ImagineALife />
 
         <section
           id="about"
