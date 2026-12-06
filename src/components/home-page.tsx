@@ -29,12 +29,12 @@ export function HomePage() {
           <h1 className="sr-only">
             A better life is in your hands. Fights with your partner? Stuck in your business? Unhappy? Take back control. A journal full of relief.
           </h1>
+          <HeroStill />
           <a
             href="#product"
-            className="block focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-gold"
-            aria-label="Get the journal"
+            className="link-quiet mx-auto flex min-h-11 w-fit items-center px-6 pt-5 pb-7 text-ivory decoration-gold focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-gold"
           >
-            <HeroStill />
+            Get the journal
           </a>
         </section>
 
@@ -153,13 +153,13 @@ function HeroStill() {
       />
       <img
         src="/images/hero-cover.jpg"
-        alt="A better life is in your hands. Two floral Guided Healing Journals with pink and lilac silk bows, standing on a marble plinth. Fights with your partner? Stuck in your business? Unhappy? Take back control. A journal full of relief. Get the journal."
+        alt="A better life is in your hands. Two floral Guided Healing Journals with pink and lilac silk bows, standing on a marble plinth. Fights with your partner? Stuck in your business? Unhappy? Take back control. A journal full of relief."
         width={1368}
-        height={1136}
+        height={1074}
         fetchPriority="high"
         loading="eager"
         decoding="sync"
-        className="block h-auto w-full aspect-[1368/1136]"
+        className="block h-auto w-full aspect-[1368/1074]"
       />
     </picture>
   );

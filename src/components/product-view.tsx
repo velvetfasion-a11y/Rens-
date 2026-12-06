@@ -190,24 +190,6 @@ function Gallery() {
                 decoding="async"
                 className="absolute inset-0 h-full w-full object-contain p-12 mix-blend-multiply sm:p-16 lg:p-16"
               />
-              {imageIndex === 0 && (
-                <div className="pointer-events-none absolute inset-10 flex items-center justify-center sm:inset-16 lg:inset-12">
-                  <div className="relative h-full aspect-[842/1289]">
-                    <span className="absolute -top-5 -left-6 block size-20 sm:size-24">
-                      <img
-                        src="/images/limited-seal.webp"
-                        width={400}
-                        height={410}
-                        loading="lazy"
-                        decoding="async"
-                        alt="Limited edition"
-                        className="h-auto w-full"
-                        draggable={false}
-                      />
-                    </span>
-                  </div>
-                </div>
-              )}
             </div>
           ))}
         </div>
