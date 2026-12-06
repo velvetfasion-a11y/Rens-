@@ -91,45 +91,47 @@ export function PayDialog() {
   return (
     <Dialog.Root open={open} onOpenChange={close}>
       <Dialog.Portal>
-        <Dialog.Overlay className="veil fixed inset-0 z-50 bg-black/65" />
-        <Dialog.Content className="pay-sheet bag fixed inset-y-0 right-0 z-50 flex w-full max-w-md flex-col border-l border-ink/15 bg-white outline-none">
-          <div className="flex items-center justify-between border-b border-ink/15 px-6 py-5">
-            <Dialog.Title className="font-display text-3xl text-ink">Payment</Dialog.Title>
+        <Dialog.Overlay className="veil fixed inset-0 z-50 bg-ink/50" />
+        <Dialog.Content className="pay-sheet bag fixed inset-y-0 right-0 z-50 flex w-full max-w-md flex-col bg-white outline-none">
+          <div className="flex items-center justify-between px-8 pt-6 pb-4">
+            <Dialog.Title className="text-[2rem] leading-none font-light text-ink">Payment</Dialog.Title>
             <Dialog.Close
               className="press grid size-11 place-items-center text-ink"
               aria-label="Close payment"
             >
-              <X className="size-5" strokeWidth={1.5} />
+              <X className="size-5" strokeWidth={1} />
             </Dialog.Close>
           </div>
           <Dialog.Description className="sr-only">
             Pay for the Guided Healing Journal with Stripe Checkout. Card details are entered on Stripe, not on this site.
           </Dialog.Description>
 
-          <div className="min-h-0 flex-1 overflow-y-auto px-6 py-5">
-            <div className="flex gap-4 border-b border-ink/15 pb-5">
-              <img
-                src="/images/journal-real.jpg"
-                alt=""
-                width={842}
-                height={1289}
-                className="h-28 w-20 shrink-0 object-cover object-center"
-              />
-              <div className="min-w-0 flex-1">
-                <p className="font-display text-xl text-ink">{JOURNAL.name}</p>
-                <p className="mt-1 text-sm text-mute italic">A private transformation</p>
-                <p className="mt-2 text-sm text-ink tabular-nums">Qty {qty}</p>
+          <div className="min-h-0 flex-1 overflow-y-auto px-8 py-2">
+            <div className="flex gap-5 border-t border-ink/[0.08] pt-8 pb-8">
+              <div className="grid h-36 w-28 shrink-0 place-items-center bg-cream">
+                <img
+                  src="/images/journal-real.webp"
+                  alt=""
+                  width={640}
+                  height={980}
+                  className="h-full w-full object-contain p-3"
+                />
               </div>
-              <p className="shrink-0 font-display text-xl text-ink tabular-nums">{formatPrice(goods)}</p>
+              <div className="min-w-0 flex-1 self-center">
+                <p className="text-2xl leading-tight font-light text-ink">{JOURNAL.name}</p>
+                <p className="mt-1.5 font-serif text-base text-mute italic">A private transformation</p>
+                <p className="mt-4 text-base font-normal text-ink tabular-nums">{formatPrice(goods)}</p>
+                <p className="mt-1 text-[13px] text-mute tabular-nums">Qty {qty}</p>
+              </div>
             </div>
 
-            <p className="mt-5 text-sm font-medium text-neutral-900">Preferred payment</p>
-            <p className="mt-1 text-xs text-neutral-500">Card, Klarna or Link, completed securely on Stripe.</p>
+            <p className="text-[10px] tracking-[0.28em] text-mute uppercase">Preferred payment</p>
+            <p className="mt-2 text-[13px] text-mute">Card, Klarna or Link, completed securely on Stripe.</p>
             <div className="mt-3 grid grid-cols-2 gap-2">
               <MethodTile method="card" current={method} onSelect={setMethod} label="Card">
                 <span className="inline-flex items-center gap-2">
                   <MastercardMark />
-                  <span className="text-xs font-semibold text-neutral-800">Card</span>
+                  <span className="text-[13px] font-normal text-ink">Card</span>
                 </span>
               </MethodTile>
               <MethodTile method="klarna" current={method} onSelect={setMethod} label="Klarna" className="bg-[#FFB3C7]">
@@ -137,7 +139,7 @@ export function PayDialog() {
               </MethodTile>
             </div>
 
-            <p className="mt-6 text-sm font-medium text-neutral-900">Delivery</p>
+            <p className="mt-8 text-[10px] tracking-[0.28em] text-mute uppercase">Delivery</p>
             <div className="mt-3">
               <Field label="Email" value={email} onChange={setEmail} autoComplete="email" type="email" />
               <Field label="Full name" value={fullName} onChange={setFullName} autoComplete="name" />
@@ -147,8 +149,8 @@ export function PayDialog() {
                 <Field label="Postcode" value={postal} onChange={setPostal} autoComplete="postal-code" />
                 <Field label="City" value={city} onChange={setCity} autoComplete="address-level2" />
               </div>
-              <label className="mt-3 block">
-                <span className="text-xs font-medium text-neutral-600">Country</span>
+              <label className="mt-4 block">
+                <span className="text-[11px] tracking-wide text-mute">Country</span>
                 <select
                   value={country}
                   autoComplete="country-name"
@@ -162,7 +164,7 @@ export function PayDialog() {
                 </select>
               </label>
               {addressReady && delivery !== null ? (
-                <div className="mt-5 border border-neutral-200 px-4 py-3 text-sm text-neutral-900">
+                <div className="mt-6 bg-cream px-5 py-4 text-[15px] text-ink">
                   <div className="flex justify-between gap-4">
                     <span>Journal</span>
                     <span className="tabular-nums">{formatPrice(goods)}</span>
@@ -171,8 +173,8 @@ export function PayDialog() {
                     <span>Delivery</span>
                     <span className="tabular-nums">{delivery === 0 ? "Free" : formatPrice(delivery)}</span>
                   </div>
-                  {days ? <p className="mt-2 text-neutral-500">{days}</p> : null}
-                  <div className="mt-3 flex justify-between gap-4 border-t border-neutral-200 pt-3 font-medium">
+                  {days ? <p className="mt-2 text-[13px] text-mute">{days}</p> : null}
+                  <div className="mt-3 flex justify-between gap-4 border-t border-ink/10 pt-3 text-base font-normal">
                     <span>Total</span>
                     <span className="tabular-nums">{formatPrice(due)}</span>
                   </div>
@@ -182,21 +184,21 @@ export function PayDialog() {
             {error ? <p className="mt-3 text-sm text-red-700">{error}</p> : null}
           </div>
 
-          <div className="border-t border-ink/15 px-6 py-4">
-            <label className="mb-4 flex items-start gap-3 text-sm text-neutral-800">
+          <div className="border-t border-ink/[0.08] px-8 pt-5 pb-8">
+            <label className="mb-5 flex items-start gap-3 text-[13px] leading-relaxed text-ink">
               <input
                 type="checkbox"
                 checked={agreed}
                 onChange={(event) => setAgreed(event.target.checked)}
-                className="mt-0.5 size-4 accent-neutral-950"
+                className="mt-0.5 size-4 accent-[#5a2c33]"
               />
               <span>
                 I agree to the{" "}
-                <a href="/copyright" target="_blank" rel="noreferrer" className="underline underline-offset-2">
+                <a href="/copyright" target="_blank" rel="noreferrer" className="underline decoration-ink/20 underline-offset-4">
                   copyright terms
                 </a>{" "}
                 and the{" "}
-                <a href="/privacy" target="_blank" rel="noreferrer" className="underline underline-offset-2">
+                <a href="/privacy" target="_blank" rel="noreferrer" className="underline decoration-ink/20 underline-offset-4">
                   privacy notice
                 </a>
                 .
@@ -206,11 +208,11 @@ export function PayDialog() {
               type="button"
               onClick={pay}
               disabled={sending}
-              className="press flex h-12 w-full items-center justify-center rounded-full border border-gold text-xs tracking-label text-ink uppercase disabled:opacity-50"
+              className="btn-primary btn-primary-long press w-full disabled:opacity-50"
             >
               {sending ? "Opening checkout…" : `Continue to checkout · ${formatPrice(addressReady ? due : goods)}`}
             </button>
-            <p className="mt-3 text-center text-xs text-neutral-500">
+            <p className="mt-4 text-center text-[13px] text-mute">
               Preferred: {methods[method]}. Payment is handled by Stripe.
             </p>
           </div>
@@ -263,8 +265,8 @@ function Field({
 }) {
   const id = `pay-${label.toLowerCase().replace(/\s+/g, "-")}`;
   return (
-    <label htmlFor={id} className="mt-3 block">
-      <span className="text-xs font-medium text-neutral-600">{label}</span>
+    <label htmlFor={id} className="mt-4 block">
+      <span className="text-[11px] tracking-wide text-mute">{label}</span>
       <input
         id={id}
         value={value}

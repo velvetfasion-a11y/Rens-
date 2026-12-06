@@ -1,11 +1,11 @@
 import * as Dialog from "@radix-ui/react-dialog";
 import { Minus, Plus, X } from "lucide-react";
 import { Link } from "@tanstack/react-router";
-import { formatPrice, JOURNAL } from "@/data/journal";
+import { formatPrice, JOURNAL, SHIPPING } from "@/data/journal";
 import { trackInitiateCheckout } from "@/components/meta-pixel";
 import { useAtelier } from "@/lib/atelier";
 
-const JOURNAL_IMAGE = "/images/journal-real.jpg";
+const JOURNAL_IMAGE = "/images/journal-real.webp";
 
 export function BagDialog() {
   const open = useAtelier((state) => state.bagOpen);
@@ -17,70 +17,76 @@ export function BagDialog() {
   return (
     <Dialog.Root open={open} onOpenChange={setOpen}>
       <Dialog.Portal>
-        <Dialog.Overlay className="veil fixed inset-0 z-50 bg-black/65" />
-        <Dialog.Content className="bag fixed inset-y-0 right-0 z-50 flex w-full max-w-md flex-col border-l border-ink/15 bg-white outline-none">
-          <div className="flex items-center justify-between px-6 py-5">
-            <Dialog.Title className="font-display text-3xl text-ink">Your bag</Dialog.Title>
+        <Dialog.Overlay className="veil fixed inset-0 z-50 bg-ink/50" />
+        <Dialog.Content className="bag fixed inset-y-0 right-0 z-50 flex w-full max-w-md flex-col bg-white outline-none">
+          <div className="flex items-center justify-between px-8 pt-6 pb-4">
+            <Dialog.Title className="text-[2rem] leading-none font-light text-ink">Your bag</Dialog.Title>
             <Dialog.Close className="press grid size-11 place-items-center text-ink" aria-label="Close bag">
-              <X className="size-5" strokeWidth={1.25} />
+              <X className="size-5" strokeWidth={1} />
             </Dialog.Close>
           </div>
           <Dialog.Description className="sr-only">
             The Guided Healing Journal in your bag.
           </Dialog.Description>
 
-          <div className="flex-1 px-6">
+          <div className="flex-1 overflow-y-auto px-8">
             {qty === 0 ? (
-              <p className="border-t border-ink/15 pt-8 text-lg text-mute italic">Your bag is empty.</p>
+              <div className="flex min-h-64 flex-col items-center justify-center text-center">
+                <p className="font-serif text-2xl font-light text-ink">Your bag is empty.</p>
+              </div>
             ) : (
-              <div className="border-t border-ink/15 pt-5">
-                <div className="flex gap-4">
+              <>
+              <div className="flex gap-5 border-t border-ink/[0.08] pt-8">
+                <div className="grid h-36 w-28 shrink-0 place-items-center bg-cream">
                   <img
                     src={JOURNAL_IMAGE}
                     alt=""
-                    width={842}
-                    height={1289}
-                    className="h-28 w-20 object-cover object-center"
+                    width={640}
+                    height={980}
+                    className="h-full w-full object-contain p-3"
                   />
-                  <div className="min-w-0 flex-1">
-                    <p className="font-display text-xl text-ink">{JOURNAL.name}</p>
-                    <p className="mt-1 text-sm text-mute italic">A private transformation</p>
-                    <p className="mt-3 font-display text-2xl text-ink tabular-nums">{formatPrice(JOURNAL.price)}</p>
+                </div>
+                <div className="min-w-0 flex-1 self-center">
+                  <p className="text-2xl leading-tight font-light text-ink">{JOURNAL.name}</p>
+                  <p className="mt-1.5 font-serif text-base text-mute italic">A private transformation</p>
+                  <p className="mt-4 text-base font-normal text-ink tabular-nums">{formatPrice(JOURNAL.price)}</p>
+                  <div className="mt-5 inline-flex items-center border border-ink/15">
+                    <button
+                      type="button"
+                      className="press grid size-10 place-items-center text-ink"
+                      onClick={() => setQty(qty - 1)}
+                      aria-label="Decrease quantity"
+                    >
+                      <Minus className="size-3.5" strokeWidth={1} />
+                    </button>
+                    <span className="min-w-9 text-center text-base font-normal tabular-nums text-ink">{qty}</span>
+                    <button
+                      type="button"
+                      className="press grid size-10 place-items-center text-ink"
+                      onClick={() => setQty(qty + 1)}
+                      aria-label="Increase quantity"
+                    >
+                      <Plus className="size-3.5" strokeWidth={1} />
+                    </button>
                   </div>
                 </div>
-                <div className="mt-4 flex items-center gap-3">
-                  <button
-                    type="button"
-                    className="press grid size-11 place-items-center rounded-full border border-ink/30 text-ink"
-                    onClick={() => setQty(qty - 1)}
-                    aria-label="Decrease quantity"
-                  >
-                    <Minus className="size-4" strokeWidth={1.25} />
-                  </button>
-                  <span className="w-6 text-center font-serif tabular-nums text-ink">{qty}</span>
-                  <button
-                    type="button"
-                    className="press grid size-11 place-items-center rounded-full border border-ink/30 text-ink"
-                    onClick={() => setQty(qty + 1)}
-                    aria-label="Increase quantity"
-                  >
-                    <Plus className="size-4" strokeWidth={1.25} />
-                  </button>
-                </div>
               </div>
+              {qty > 0 ? (
+                <div className="mt-10 flex items-baseline justify-between border-t border-ink/[0.08] pt-6">
+                  <span className="text-[10px] tracking-[0.28em] text-mute uppercase">Subtotal</span>
+                  <span className="text-xl font-normal text-ink tabular-nums">
+                    {formatPrice(JOURNAL.price * qty)}
+                  </span>
+                </div>
+              ) : null}
+              </>
             )}
           </div>
 
-          <div className="border-t border-ink/15 px-6 py-6">
-            <div className="flex items-baseline justify-between">
-              <span className="text-xs tracking-label text-gold uppercase">Subtotal</span>
-              <span className="font-display text-3xl text-ink tabular-nums">
-                {formatPrice(JOURNAL.price * qty)}
-              </span>
-            </div>
+          <div className="px-8 pt-2 pb-8">
             <button
               type="button"
-              className="press mt-5 flex h-12 w-full items-center justify-center rounded-full border border-gold text-xs tracking-label text-ink uppercase"
+              className="btn-primary press w-full"
               onClick={() => {
                 if (qty === 0) {
                   setOpen(false);
@@ -94,15 +100,30 @@ export function BagDialog() {
               {qty === 0 ? "Return" : "Continue to payment"}
             </button>
             {qty > 0 ? (
-              <p className="mt-3 text-center text-sm text-mute italic">Secure checkout with Stripe</p>
-            ) : null}
-            <Link
-              to="/returns"
-              onClick={() => setOpen(false)}
-              className="mt-3 block text-center font-serif text-sm text-ink underline decoration-ink/30 underline-offset-4"
-            >
-              14-day refund
-            </Link>
+              <p className="mt-5 text-center text-[13px] leading-relaxed text-mute">
+                Shipping {SHIPPING.sweden} kr Sweden · {SHIPPING.international} kr Europe
+                <br />
+                Free shipping from {SHIPPING.freeFrom} journals
+                <br />
+                Secure checkout with Stripe
+                <br />
+                <Link
+                  to="/returns"
+                  onClick={() => setOpen(false)}
+                  className="underline decoration-ink/20 underline-offset-4"
+                >
+                  14-day refund
+                </Link>
+              </p>
+            ) : (
+              <Link
+                to="/returns"
+                onClick={() => setOpen(false)}
+                className="mt-5 block text-center text-[13px] text-mute underline decoration-ink/20 underline-offset-4"
+              >
+                14-day refund
+              </Link>
+            )}
           </div>
         </Dialog.Content>
       </Dialog.Portal>
