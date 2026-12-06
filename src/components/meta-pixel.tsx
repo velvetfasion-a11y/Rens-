@@ -1,5 +1,6 @@
 import { useEffect } from "react";
 import { useRouter } from "@tanstack/react-router";
+import { statsFromPixel, statsPageView } from "@/lib/stats-client";
 
 const PLACEHOLDER_ID = "YOUR_PIXEL_ID";
 const DEFAULT_PIXEL_ID = "1659205962354122";
@@ -38,6 +39,7 @@ export const PIXEL_PRODUCT = {
 /** Safe no-op on the server, when the pixel is blocked, or when it has not loaded yet. */
 export function pixelTrack(event: string, params?: Record<string, unknown>, options?: { eventID?: string }) {
   if (typeof window === "undefined") return;
+  statsFromPixel(event, options?.eventID);
   try {
     const fbq = (window as unknown as { fbq?: Fbq }).fbq;
     if (typeof fbq !== "function") return;
@@ -109,6 +111,23 @@ export function MetaPixelRouteTracker() {
       lastPath = next;
       pixelTrack("PageView");
     });
+  }, [router]);
+  return null;
+}
+
+/** First-party stats page views (no cookies). Fires for the first page and on each in-app navigation. */
+export function StatsRouteTracker() {
+  const router = useRouter();
+  useEffect(() => {
+    let last = "";
+    const fire = () => {
+      const path = router.state.location.pathname;
+      if (path === last) return;
+      last = path;
+      statsPageView(path);
+    };
+    fire();
+    return router.subscribe("onResolved", fire);
   }, [router]);
   return null;
 }
