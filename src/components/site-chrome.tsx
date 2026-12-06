@@ -5,7 +5,7 @@ import { useAtelier } from "@/lib/atelier";
 
 export function SiteChrome({ children }: { children: ReactNode }) {
   return (
-    <div className="min-h-svh bg-white text-ink">
+    <div className="min-h-svh w-full overflow-x-clip bg-white text-ink">
       <SiteHeader />
       {children}
       <SiteFooter />
@@ -18,7 +18,7 @@ function SiteHeader() {
   const openBag = useAtelier((s) => s.setBagOpen);
 
   return (
-    <header className="fixed inset-x-0 top-0 z-40 flex h-16 items-center justify-between border-b border-ink/[0.06] bg-white/90 pr-3 pl-6 text-ink backdrop-blur-md lg:px-10">
+    <header className="fixed inset-x-0 top-0 z-40 flex h-[calc(4rem+env(safe-area-inset-top,0px))] items-center justify-between border-b border-ink/[0.06] bg-white/90 pt-[env(safe-area-inset-top,0px)] pr-[max(0.75rem,env(safe-area-inset-right,0px))] pl-[max(1.5rem,env(safe-area-inset-left,0px))] text-ink backdrop-blur-md lg:pr-[max(2.5rem,env(safe-area-inset-right,0px))] lg:pl-[max(2.5rem,env(safe-area-inset-left,0px))]">
       <Link to="/" hash="top" className="font-mark text-[13px] tracking-[0.5em]">
         RENSÉ
       </Link>

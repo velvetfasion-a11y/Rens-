@@ -25,7 +25,7 @@ export function HomePage() {
   return (
     <SiteChrome>
       <main>
-        <section id="top" className="relative mt-16 bg-[#5a2c33]">
+        <section id="top" className="relative mt-[calc(4rem+env(safe-area-inset-top,0px))] bg-[#5a2c33]">
           <h1 className="sr-only max-w-px overflow-hidden whitespace-normal">
             A better life is in your hands. Fights with your partner? Stuck in your business? Unhappy? Take back control. A journal full of relief.
           </h1>
@@ -140,7 +140,7 @@ function Circle() {
 
 function HeroStill() {
   return (
-    <picture>
+    <picture className="block w-full">
       <source
         srcSet="/images/hero-cover-640.avif 640w, /images/hero-cover-1024.avif 1024w, /images/hero-cover-1368.avif 1368w"
         sizes="100vw"

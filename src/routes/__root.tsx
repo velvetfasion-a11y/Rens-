@@ -14,7 +14,7 @@ export const Route = createRootRoute({
     scripts: pixelId ? [{ children: metaPixelBootstrapScript(pixelId) }] : [],
     meta: [
       { charSet: "utf-8" },
-      { name: "viewport", content: "width=device-width, initial-scale=1" },
+      { name: "viewport", content: "width=device-width, initial-scale=1, viewport-fit=cover" },
       { title: SEO_TITLE },
       { name: "description", content: SEO_DESCRIPTION },
       { name: "theme-color", content: "#ffffff" },

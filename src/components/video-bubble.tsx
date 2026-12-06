@@ -106,7 +106,7 @@ export function VideoBubble() {
     <div
       role="region"
       aria-label="Journal video"
-      className="fixed right-2 bottom-[calc(72px+env(safe-area-inset-bottom,0px)+12px)] z-20 w-[76px] sm:right-4 sm:w-[112px] lg:bottom-6"
+      className="fixed right-[max(0.5rem,env(safe-area-inset-right,0px))] bottom-[calc(72px+env(safe-area-inset-bottom,0px)+12px)] z-20 w-[76px] sm:right-[max(1rem,env(safe-area-inset-right,0px))] sm:w-[112px] lg:bottom-6"
     >
       <div className="relative overflow-hidden rounded-2xl bg-[#e8ddd4] shadow-[0_10px_28px_rgba(12,10,9,0.28)] lg:rounded-[1.25rem]">
         <video

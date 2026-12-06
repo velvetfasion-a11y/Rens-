@@ -40,7 +40,11 @@ export function MobileBuyBar({ label }: { label: string }) {
         className={`fixed inset-x-0 bottom-0 z-30 border-t border-ink/[0.06] bg-white/90 backdrop-blur-md transition-transform duration-200 lg:hidden ${
           show ? "translate-y-0" : "pointer-events-none translate-y-full"
         }`}
-        style={{ paddingBottom: "env(safe-area-inset-bottom)" }}
+        style={{
+          paddingBottom: "env(safe-area-inset-bottom)",
+          paddingLeft: "env(safe-area-inset-left)",
+          paddingRight: "env(safe-area-inset-right)",
+        }}
       >
         <div className="mx-auto flex max-w-md items-center justify-between gap-4 px-5 py-3">
           <div className="min-w-0">

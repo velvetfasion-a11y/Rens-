@@ -60,7 +60,7 @@ export function ProductView({ bagLabel }: { bagLabel: string }) {
     <section
       ref={section}
       id="product"
-      className="scroll-mt-16 bg-white"
+      className="scroll-mt-[calc(4rem+env(safe-area-inset-top,0px))] bg-white"
     >
       <div className="lg:mx-auto lg:grid lg:max-w-6xl lg:grid-cols-[1.1fr_1fr] lg:items-center lg:gap-x-20 lg:px-10 lg:py-24">
         <Gallery />
