@@ -290,7 +290,7 @@ export function PayDialog() {
                 {`Continue to payment · ${formatPrice(addressReady ? due : goods)}`}
               </button>
               <p className="mt-4 text-center text-[13px] text-mute">
-                Card, Apple Pay, Klarna or Link. Payment is handled securely by
+                Card, Apple Pay or Klarna. Payment is handled securely by
                 Stripe.
               </p>
             </div>

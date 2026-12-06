@@ -8,7 +8,7 @@ import { stripePublishableKey } from "@/lib/stripe-public";
 
 /**
  * Stripe's embedded checkout form, mounted inside the site's payment sheet.
- * Card, Apple Pay (Safari/iOS), Klarna and Link come from the Stripe account's payment method settings.
+ * Card, Apple Pay (Safari/iOS) and Klarna come from the session's allowed payment methods.
  * If the embedded form can't load, it falls back to the hosted Stripe page so a sale is never blocked.
  */
 export function EmbeddedPay({ order }: { order: OrderInput }) {

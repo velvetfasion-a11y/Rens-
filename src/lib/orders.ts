@@ -145,6 +145,10 @@ function checkoutBase(order: OrderInput) {
     mode: "payment" as const,
     currency: "sek",
     customer_email: order.email,
+    // Current Stripe API uses allowed_payment_method_types (payment_method_types is no longer a create param).
+    // card still includes Apple Pay and Google Pay wallets once the domains are registered.
+    allowed_payment_method_types: ["card", "klarna"],
+    wallet_options: { link: { display: "never" as const } },
     line_items: lineItems,
     metadata: {
       name: order.name,
