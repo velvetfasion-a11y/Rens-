@@ -175,32 +175,12 @@ export const createStripeCheckout = createServerFn({ method: "POST" })
     return { url: session.url };
   });
 
-/** Domains where the on-site (embedded) Stripe form runs. Apple Pay needs them registered. */
-const PAYMENT_DOMAINS = ["rense.se", "www.rense.se"];
-let domainsReady: Promise<void> | null = null;
-
-/** Register rense.se and www.rense.se as payment method domains once per server instance. Idempotent. */
-function ensurePaymentDomains(stripe: ReturnType<typeof stripeClient>) {
-  domainsReady ??= (async () => {
-    const existing = await stripe.paymentMethodDomains.list({ limit: 100 });
-    const known = new Set(existing.data.map((d) => d.domain_name));
-    for (const domain of PAYMENT_DOMAINS) {
-      if (!known.has(domain)) await stripe.paymentMethodDomains.create({ domain_name: domain });
-    }
-  })().catch((err: unknown) => {
-    console.error("[ensurePaymentDomains]", err);
-    domainsReady = null;
-  });
-  return domainsReady;
-}
-
 /** Same session as the hosted checkout, rendered on rense.se with Stripe's embedded form. */
 export const createEmbeddedCheckout = createServerFn({ method: "POST" })
   .inputValidator(readOrder)
   .handler(async ({ data: order }) => {
     const stripe = stripeClient();
     const origin = requestOrigin();
-    await Promise.race([ensurePaymentDomains(stripe), new Promise((r) => setTimeout(r, 2500))]);
     const session = await stripe.checkout.sessions.create({
       ...checkoutBase(order),
       ui_mode: "embedded_page",
@@ -215,16 +195,6 @@ export const createEmbeddedCheckout = createServerFn({ method: "POST" })
     if (!session.client_secret) throw new Error("The checkout could not be started. Try again.");
     return { clientSecret: session.client_secret };
   });
-
-/** Read-only: which shop domains are registered for wallets (no secrets). */
-export const paymentDomainStatus = createServerFn({ method: "GET" }).handler(async () => {
-  const stripe = stripeClient();
-  await ensurePaymentDomains(stripe);
-  const list = await stripe.paymentMethodDomains.list({ limit: 100 });
-  return list.data
-    .filter((d) => PAYMENT_DOMAINS.includes(d.domain_name))
-    .map((d) => ({ domain: d.domain_name, enabled: d.enabled, applePay: d.apple_pay?.status ?? "unknown" }));
-});
 
 export type FulfillResult =
   | { status: "missing" }
