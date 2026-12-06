@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState, type FormEvent } from "react";
+import { ImagineSection } from "@/components/imagine-section";
 import { LifestylePhotos } from "@/components/lifestyle-photos";
 import { MobileBuyBar } from "@/components/mobile-buy-bar";
 import { ProductView } from "@/components/product-view";
@@ -30,6 +31,8 @@ export function HomePage() {
             Get the journal
           </a>
         </section>
+
+        <ImagineSection />
 
         <ProductView bagLabel={addLabel} />
 
