@@ -26,10 +26,15 @@ export function HomePage() {
     <SiteChrome>
       <main>
         <section id="top" className="relative mt-16 bg-[#5a2c33]">
-          <HeroStill />
-          <h1 className="sr-only">The life you desire.</h1>
-          <a href="#product" className="link-quiet mx-auto flex w-fit items-center px-6 pt-5 pb-7 text-ivory decoration-ivory/60">
-            Get the journal
+          <h1 className="sr-only">
+            A better life is in your hands. Fights with your partner? Stuck in your business? Unhappy? Take back control. A journal full of relief.
+          </h1>
+          <a
+            href="#product"
+            className="block focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-gold"
+            aria-label="Get the journal"
+          >
+            <HeroStill />
           </a>
         </section>
 
@@ -137,17 +142,24 @@ function HeroStill() {
   return (
     <picture>
       <source
-        srcSet="/images/hero-journal-v3-800.webp 800w, /images/hero-journal-v3.webp 1448w"
+        srcSet="/images/hero-cover-640.avif 640w, /images/hero-cover-1024.avif 1024w, /images/hero-cover-1368.avif 1368w"
+        sizes="100vw"
+        type="image/avif"
+      />
+      <source
+        srcSet="/images/hero-cover-640.webp 640w, /images/hero-cover-1024.webp 1024w, /images/hero-cover-1368.webp 1368w"
         sizes="100vw"
         type="image/webp"
       />
       <img
-        src="/images/hero-journal-v3.jpg"
-        alt="Two floral Guided Healing Journals with pink and lilac silk bows, standing on a marble plinth against a burgundy backdrop. Introducing the Guided Healing Journal, a guided journal to break limiting beliefs."
-        width={1448}
-        height={1086}
+        src="/images/hero-cover.jpg"
+        alt="A better life is in your hands. Two floral Guided Healing Journals with pink and lilac silk bows, standing on a marble plinth. Fights with your partner? Stuck in your business? Unhappy? Take back control. A journal full of relief. Get the journal."
+        width={1368}
+        height={1136}
         fetchPriority="high"
-        className="block h-auto w-full"
+        loading="eager"
+        decoding="sync"
+        className="block h-auto w-full aspect-[1368/1136]"
       />
     </picture>
   );

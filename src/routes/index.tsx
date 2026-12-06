@@ -11,9 +11,9 @@ export const Route = createFileRoute("/")({
       {
         rel: "preload",
         as: "image",
-        type: "image/webp",
-        href: "/images/hero-journal-v3.webp",
-        imageSrcSet: "/images/hero-journal-v3-800.webp 800w, /images/hero-journal-v3.webp 1448w",
+        type: "image/avif",
+        href: "/images/hero-cover-1368.avif",
+        imageSrcSet: "/images/hero-cover-640.avif 640w, /images/hero-cover-1024.avif 1024w, /images/hero-cover-1368.avif 1368w",
         imageSizes: "100vw",
         fetchPriority: "high",
       },
