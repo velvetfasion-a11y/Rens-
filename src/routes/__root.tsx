@@ -18,6 +18,7 @@ export const Route = createRootRoute({
       { title: SEO_TITLE },
       { name: "description", content: SEO_DESCRIPTION },
       { name: "theme-color", content: "#ffffff" },
+      { name: "google-site-verification", content: "9uYLAQ0898q-Gi5gSKKl8bR3Y2umYPhQF6lo-Bbo-eE" },
       { property: "og:locale", content: "en_GB" },
       { property: "og:url", content: SITE_URL },
       { property: "og:type", content: "website" },
